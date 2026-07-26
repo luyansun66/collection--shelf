@@ -85,7 +85,7 @@
           </div>
           <div class="form-group">
             <label>Description</label>
-            <input v-model="form.description" placeholder="What does this skill do?" class="form-input" />
+            <textarea v-model="form.description" placeholder="What does this skill do?" class="form-input form-textarea" rows="4"></textarea>
           </div>
           <div class="form-group">
             <label>GitHub URL</label>
