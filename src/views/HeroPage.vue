@@ -273,7 +273,7 @@ const startTypewriter = () => {
   markTypewriterPlayed();
 
   setTimeout(() => {
-    const audio = new Audio('/book-excerpts/sounds/typewriter-key.mp3');
+    const audio = new Audio(`${import.meta.env.BASE_URL}sounds/typewriter-key.mp3`);
     audio.loop = true;
     audio.volume = 0.6;
     audio.play().catch(() => {});
