@@ -272,11 +272,14 @@ const startTypewriter = () => {
   typewriterStarted.value = true;
   markTypewriterPlayed();
 
+  // 在用户点击事件中立即创建并播放音频（满足浏览器自动播放策略）
+  const audio = new Audio(`${import.meta.env.BASE_URL}sounds/typewriter-key.mp3`);
+  audio.loop = true;
+  audio.volume = 0; // 先静音
+  audio.play().catch(() => {}); // 此时播放，浏览器允许（有用户手势）
+
   setTimeout(() => {
-    const audio = new Audio(`${import.meta.env.BASE_URL}sounds/typewriter-key.mp3`);
-    audio.loop = true;
-    audio.volume = 0.6;
-    audio.play().catch(() => {});
+    audio.volume = 0.6; // 600ms 后开声音，与文字动画同步
 
     let i = 0;
     const iv = setInterval(() => {
