@@ -219,7 +219,7 @@ export const settingsDB = {
       const defaultSettings = {
         key: 'main',
         presetTags: ['技术', '设计', '旅游', '美食', '生活', '学习'],
-        skillPresetTags: ['开发技术', '创意设计', '文档处理', '工作流自动化', '工程实践', 'AI/ML', '安全审计', '其他']
+        skillPresetTags: ['开发技术', '创意设计', '文档处理', '工作流自动化', '文案写作']
       };
       await db.settings.put(defaultSettings);
       return defaultSettings;
