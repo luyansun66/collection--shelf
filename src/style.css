@@ -1,0 +1,39 @@
+@font-face {
+  font-family: 'Agbalumo';
+  src: url('/fonts/Agbalumo-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --font-heading: 'HelveticaNowDisplay-Medium', 'Helvetica Neue', Arial, sans-serif;
+  --font-body: 'HelveticaNowDisplayW01-Rg', 'Helvetica Neue', Arial, sans-serif;
+}
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply antialiased bg-[#FCFAF4] text-[#1A1A1A];
+    margin: 0;
+    font-family: var(--font-body);
+  }
+}
+
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.ql-container {
+  font-family: inherit;
+}
+.ql-editor {
+  min-height: 200px;
+}

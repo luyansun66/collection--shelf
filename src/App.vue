@@ -1,0 +1,108 @@
+<script setup>
+import { ref, watch } from 'vue';
+import { RouterView, useRoute } from 'vue-router';
+
+const route = useRoute();
+
+// ── Shared video (persists across all route changes) ──
+const videoRef = ref(null);
+const videoSrc = 'https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260530_042513_df96a13b-6155-4f6e-8b93-c9dee66fba08.mp4';
+const SENSITIVITY = 1.5;
+let prevX = null, targetTime = null, isSeeking = false;
+
+const onMouseMove = (e) => {
+  if (prevX === null) { prevX = e.clientX; return; }
+  const delta = e.clientX - prevX;
+  prevX = e.clientX;
+  const v = videoRef.value;
+  if (!v || !v.duration) return;
+
+  const timeOffset = (delta / window.innerWidth) * SENSITIVITY * v.duration;
+  const raw = (v.paused && Math.abs(v.currentTime - v.duration) < 0.1) ? 0 : v.currentTime;
+  targetTime = Math.max(0, Math.min(v.duration - 0.01, raw + timeOffset));
+
+  if (!isSeeking) {
+    isSeeking = true;
+    v.currentTime = targetTime;
+  }
+};
+const onSeeked = () => {
+  isSeeking = false;
+  if (targetTime !== null) {
+    const v = videoRef.value;
+    if (v) { isSeeking = true; v.currentTime = targetTime; }
+  }
+};
+const onVideoEnded = () => {
+  const v = videoRef.value;
+  if (v) {
+    v.pause();
+    v.currentTime = v.duration - 0.1;
+    targetTime = null;
+    isSeeking = false;
+  }
+};
+const onMetadata = () => {
+  const v = videoRef.value;
+  if (v && v.duration) {
+    v.currentTime = v.duration * 0.6;
+  }
+};
+
+// Always keep video element alive; control visibility & scrubbing via route
+const isHero = ref(false);
+watch(() => route.path, (path) => {
+  isHero.value = path === '/';
+  if (path === '/') {
+    prevX = null; isSeeking = false; targetTime = null;
+    window.addEventListener('mousemove', onMouseMove);
+    // Seek to 60% if metadata already loaded (keep-alive restored)
+    const v = videoRef.value;
+    if (v && v.readyState >= 1 && v.duration) {
+      v.currentTime = v.duration * 0.6;
+    }
+  } else {
+    window.removeEventListener('mousemove', onMouseMove);
+  }
+}, { immediate: true });
+</script>
+
+<template>
+  <div id="app">
+    <!-- Always rendered; visible only on / (opacity avoids browser unloading the video) -->
+    <video
+      ref="videoRef"
+      muted
+      playsinline
+      preload="auto"
+      class="bg-video"
+      :class="{ 'bg-video-hidden': !isHero }"
+      @seeked="onSeeked"
+      @ended="onVideoEnded"
+      @loadedmetadata="onMetadata"
+    >
+      <source :src="videoSrc" type="video/mp4" />
+    </video>
+
+    <RouterView />
+  </div>
+</template>
+
+<style>
+#app {
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+.bg-video {
+  position: fixed; inset: 0; z-index: 0;
+  width: 100%; height: 100%; object-fit: cover; object-position: 70% center;
+  pointer-events: none;
+  background: #000;
+  opacity: 1;
+  transition: opacity 0.3s;
+}
+.bg-video-hidden {
+  opacity: 0;
+}
+</style>
