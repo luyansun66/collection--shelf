@@ -16,7 +16,7 @@ const routes = [
 ];
 
 const router = createRouter({
-  history: createWebHistory('/my-knowledege-base/'),
+  history: createWebHistory('/'),
   routes
 });
 
