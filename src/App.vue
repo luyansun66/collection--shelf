@@ -1,6 +1,7 @@
 <script setup>
 import { ref, watch } from 'vue';
 import { RouterView, useRoute } from 'vue-router';
+import ToastHost from './components/ToastHost.vue';
 
 const route = useRoute();
 
@@ -69,6 +70,7 @@ watch(() => route.path, (path) => {
 
 <template>
   <div id="app">
+    <a href="#main-content" class="skip-link">跳到主要内容</a>
     <!-- Always rendered; visible only on / (opacity avoids browser unloading the video) -->
     <video
       ref="videoRef"
@@ -84,13 +86,17 @@ watch(() => route.path, (path) => {
       <source :src="videoSrc" type="video/mp4" />
     </video>
 
-    <RouterView />
+    <main id="main-content">
+      <RouterView />
+    </main>
+
+    <ToastHost />
   </div>
 </template>
 
 <style>
 #app {
-  min-height: 100vh;
+  min-height: 100dvh;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }

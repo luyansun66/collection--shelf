@@ -9,6 +9,34 @@
 :root {
   --font-heading: 'HelveticaNowDisplay-Medium', 'Helvetica Neue', Arial, sans-serif;
   --font-body: 'HelveticaNowDisplayW01-Rg', 'Helvetica Neue', Arial, sans-serif;
+
+  /* 暖色编辑风调色板 */
+  --bg: #FBF9F3;
+  --bg-soft: #F5F1E8;
+  --surface: #FFFFFF;
+  --surface-soft: #F7F3EA;
+  --ink: #17150F;
+  --ink-soft: #4F4A42;
+  --ink-faint: #9C958A;
+  --line: #E9E3D8;
+  --line-strong: #D9D1C3;
+
+  --accent: #A45E1C;
+  --accent-deep: #7C4313;
+  --accent-soft: #F5E9DB;
+  --success: #177A5C;
+  --success-soft: #DFF1EA;
+  --danger: #B23B2C;
+  --danger-soft: #F9E8E4;
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-xl: 24px;
+
+  --shadow-card: 0 1px 2px rgba(23, 21, 15, 0.04), 0 8px 24px rgba(23, 21, 15, 0.06);
+  --shadow-lift: 0 2px 4px rgba(23, 21, 15, 0.05), 0 16px 40px rgba(23, 21, 15, 0.10);
+  --shadow-modal: 0 24px 80px rgba(23, 21, 15, 0.22);
 }
 
 @tailwind base;
@@ -16,12 +44,30 @@
 @tailwind utilities;
 
 @layer base {
+  html {
+    scroll-behavior: smooth;
+  }
   body {
-    @apply antialiased bg-[#FCFAF4] text-[#1A1A1A];
+    @apply antialiased;
     margin: 0;
+    background: var(--bg);
+    color: var(--ink);
     font-family: var(--font-body);
   }
+  ::selection {
+    background: var(--accent);
+    color: #fff;
+  }
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
 }
+
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: var(--line-strong); border-radius: 8px; border: 2px solid var(--bg); }
+::-webkit-scrollbar-track { background: transparent; }
 
 .scrollbar-hide::-webkit-scrollbar {
   display: none;
@@ -36,4 +82,68 @@
 }
 .ql-editor {
   min-height: 200px;
+}
+
+/* ── 跳过导航链接 ── */
+.skip-link {
+  position: fixed; top: -100px; left: 16px; z-index: 999;
+  padding: 10px 16px; background: var(--ink); color: #fff;
+  border-radius: 0 0 var(--radius-sm) var(--radius-sm);
+  font-size: 14px; text-decoration: none; transition: top 0.2s;
+}
+.skip-link:focus { top: 0; }
+
+/* ── Toast 通知 ── */
+.toast-host {
+  position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+  z-index: 200; display: flex; flex-direction: column; gap: 10px;
+  align-items: center; width: min(92vw, 420px); pointer-events: none;
+}
+.toast {
+  display: flex; align-items: center; gap: 10px; pointer-events: auto;
+  padding: 12px 18px; border-radius: var(--radius-md);
+  background: var(--ink); color: #FBF9F3; font-size: 14px;
+  box-shadow: 0 12px 32px rgba(23, 21, 15, 0.22); max-width: 100%;
+}
+.toast-icon { display: inline-flex; flex-shrink: 0; }
+.toast-success .toast-icon { color: #7ED3AE; }
+.toast-error .toast-icon { color: #F0A195; }
+.toast-enter-active, .toast-leave-active { transition: opacity 0.25s ease, transform 0.25s ease; }
+.toast-enter-from, .toast-leave-to { opacity: 0; transform: translateY(12px) scale(0.97); }
+
+/* ── 骨架屏 ── */
+.skeleton {
+  position: relative; overflow: hidden;
+  background: var(--surface-soft);
+  border-radius: var(--radius-md);
+}
+.skeleton::after {
+  content: ''; position: absolute; inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.65), transparent);
+  animation: shimmer 1.4s infinite;
+}
+@keyframes shimmer { 100% { transform: translateX(100%); } }
+
+/* ── 弹窗过渡 ── */
+.modal-enter-active, .modal-leave-active { transition: opacity 0.25s ease; }
+.modal-enter-from, .modal-leave-to { opacity: 0; }
+.modal-enter-active .modal-box, .modal-leave-active .modal-box,
+.modal-enter-active .modal-container, .modal-leave-active .modal-container { transition: transform 0.25s ease; }
+.modal-enter-from .modal-box, .modal-leave-to .modal-box,
+.modal-enter-from .modal-container, .modal-leave-to .modal-container { transform: translateY(16px) scale(0.97); }
+
+/* ── 卡片入场 ── */
+@keyframes card-in {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

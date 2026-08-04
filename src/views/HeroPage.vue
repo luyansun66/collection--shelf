@@ -60,29 +60,53 @@
     <section ref="postsSectionRef" class="posts-section">
       <!-- Toolbar -->
       <div class="posts-toolbar">
-        <input v-model="searchQ" type="text" placeholder="Search posts..." class="toolbar-input" @input="doSearch" />
-        <select v-model="pf" class="toolbar-select" @change="applyFilters">
+        <div class="toolbar-search">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="toolbar-search-icon">
+            <circle cx="11" cy="11" r="8" />
+            <line x1="21" y1="21" x2="16.65" y2="16.65" />
+          </svg>
+          <input v-model="searchQ" type="text" placeholder="搜索标题或标签…" class="toolbar-input" @input="doSearch" aria-label="搜索帖子" />
+        </div>
+        <select v-model="pf" class="toolbar-select" @change="applyFilters" aria-label="平台筛选">
           <option value="all">All platforms</option>
           <option value="xiaohongshu">Xiaohongshu</option>
           <option value="youtube">YouTube</option>
           <option value="x">X</option>
           <option value="other">Other</option>
         </select>
-        <select v-model="rf" class="toolbar-select" @change="applyFilters">
+        <select v-model="rf" class="toolbar-select" @change="applyFilters" aria-label="阅读状态筛选">
           <option value="all">All</option>
           <option value="read">Read</option>
           <option value="unread">Unread</option>
         </select>
-        <select v-model="so" class="toolbar-select" @change="applyFilters">
+        <select v-model="so" class="toolbar-select" @change="applyFilters" aria-label="排序方式">
           <option value="newest">Newest</option>
           <option value="oldest">Oldest</option>
         </select>
       </div>
 
+      <!-- Loading skeleton -->
+      <div v-if="loading" class="post-grid" aria-label="正在加载帖子">
+        <div v-for="n in 6" :key="n" class="skeleton-card">
+          <div class="skeleton skeleton-thumb"></div>
+          <div class="skeleton-card-body">
+            <div class="skeleton skeleton-line w-3/4"></div>
+            <div class="skeleton skeleton-line w-1/2"></div>
+          </div>
+        </div>
+      </div>
+
       <!-- Empty state -->
-      <div v-if="filtered.length === 0" class="empty-state">
-        <p class="empty-text">No posts yet.</p>
-        <button @click="openAddPost" class="empty-btn">Add your first post</button>
+      <div v-else-if="filtered.length === 0" class="empty-state">
+        <div class="empty-icon">
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+          </svg>
+        </div>
+        <p class="empty-title">还没有收藏</p>
+        <p class="empty-text">把值得回看的帖子存进来,开始建立你的知识库。</p>
+        <button @click="openAddPost" class="empty-btn">+ 添加第一篇帖子</button>
       </div>
 
       <!-- Post grid -->
@@ -102,138 +126,148 @@
          ════════════════════════════════════════════════════════ -->
 
     <!-- Add Post Modal -->
-    <div v-if="showAdd" class="modal-mask" @click.self="closeAddPost">
-      <div class="modal-box modal-addpost">
-        <div class="modal-head">
-          <h2 class="modal-title">Add Post</h2>
-          <button @click="closeAddPost" class="modal-x">✕</button>
-        </div>
+    <Transition name="modal">
+      <div v-if="showAdd" class="modal-mask" @click.self="closeAddPost">
+        <div class="modal-box modal-addpost">
+          <div class="modal-head">
+            <h2 class="modal-title">Add Post</h2>
+            <button @click="closeAddPost" class="modal-x" aria-label="关闭">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
+            </button>
+          </div>
 
-        <form @submit.prevent="submitPost" class="add-form">
-          <div class="form-group">
-            <label>URL *</label>
-            <div class="flex gap-2">
-              <input v-model="form.url" type="url" required placeholder="Paste link..." class="form-input flex-1" />
-              <button type="button" @click="autoFill" class="btn-ghost">Auto</button>
+          <form @submit.prevent="submitPost" class="add-form">
+            <div class="form-group">
+              <label>URL *</label>
+              <div class="flex gap-2">
+                <input v-model="form.url" type="url" required placeholder="Paste link..." class="form-input flex-1" />
+                <button type="button" @click="autoFill" class="btn-ghost">自动填充</button>
+              </div>
             </div>
-          </div>
-          <div class="form-group">
-            <label>Title *</label>
-            <input v-model="form.title" required placeholder="Post title" class="form-input" />
-          </div>
-          <div class="form-group">
-            <label>Author</label>
-            <input v-model="form.author" placeholder="Author" class="form-input" />
-          </div>
-          <div class="form-group">
-            <label>Thumbnail URL</label>
-            <input v-model="form.thumb" placeholder="Image URL" class="form-input" />
-            <img v-if="form.thumb" :src="form.thumb" class="thumb-preview" />
-          </div>
-          <div class="form-group">
-            <div class="flex items-center justify-between">
-              <label>Tags</label>
-              <button type="button" @click="showTagMgmt = true" class="btn-link">Manage</button>
+            <div class="form-group">
+              <label>Title *</label>
+              <input v-model="form.title" required placeholder="Post title" class="form-input" />
             </div>
-            <div class="tag-checkboxes">
-              <label v-for="t in presetTags" :key="t" class="tag-cb">
-                <input type="checkbox" :value="t" v-model="form.tags" class="cb-input" />
-                <span>{{ t }}</span>
-              </label>
+            <div class="form-group">
+              <label>Author</label>
+              <input v-model="form.author" placeholder="Author" class="form-input" />
             </div>
-            <div v-if="form.tags.length" class="tag-pills">
-              <span v-for="t in form.tags" :key="t" class="pill">
-                {{ t }} <button type="button" @click="removeTag(t)" class="pill-x">×</button>
-              </span>
+            <div class="form-group">
+              <label>Thumbnail URL</label>
+              <input v-model="form.thumb" placeholder="Image URL" class="form-input" />
+              <img v-if="form.thumb" :src="form.thumb" class="thumb-preview" />
             </div>
-          </div>
-          <div class="form-group">
-            <label>Platform</label>
-            <select v-model="form.platform" class="form-select">
-              <option value="xiaohongshu">Xiaohongshu</option>
-              <option value="youtube">YouTube</option>
-              <option value="x">X</option>
-              <option value="other">Other</option>
-              <option value="__custom__">Custom...</option>
-            </select>
-            <input v-if="form.platform === '__custom__'" v-model="form.customPlatform" placeholder="Platform name..." class="form-input mt-2" />
-          </div>
-          <div class="form-actions">
-            <button type="button" @click="closeAddPost" class="btn-sec">Cancel</button>
-            <button type="submit" class="btn-pri">Save</button>
-          </div>
-        </form>
+            <div class="form-group">
+              <div class="flex items-center justify-between">
+                <label>Tags</label>
+                <button type="button" @click="showTagMgmt = true" class="btn-link">Manage</button>
+              </div>
+              <div class="tag-checkboxes">
+                <label v-for="t in presetTags" :key="t" class="tag-cb">
+                  <input type="checkbox" :value="t" v-model="form.tags" class="cb-input" />
+                  <span>{{ t }}</span>
+                </label>
+              </div>
+              <div v-if="form.tags.length" class="tag-pills">
+                <span v-for="t in form.tags" :key="t" class="pill">
+                  {{ t }} <button type="button" @click="removeTag(t)" class="pill-x" aria-label="移除标签">×</button>
+                </span>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Platform</label>
+              <select v-model="form.platform" class="form-select">
+                <option value="xiaohongshu">Xiaohongshu</option>
+                <option value="youtube">YouTube</option>
+                <option value="x">X</option>
+                <option value="other">Other</option>
+                <option value="__custom__">Custom...</option>
+              </select>
+              <input v-if="form.platform === '__custom__'" v-model="form.customPlatform" placeholder="Platform name..." class="form-input mt-2" />
+            </div>
+            <div class="form-actions">
+              <button type="button" @click="closeAddPost" class="btn-sec">Cancel</button>
+              <button type="submit" class="btn-pri">Save</button>
+            </div>
+          </form>
+        </div>
       </div>
-    </div>
+    </Transition>
 
     <!-- Tag Management Modal (inside Add Post) -->
-    <div v-if="showTagMgmt" class="modal-mask" @click.self="showTagMgmt = false">
-      <div class="modal-box modal-tag">
-        <h3 class="modal-title mb-4">Manage Tags</h3>
-        <div class="mb-4">
-          <p class="label-sm">Preset Tags</p>
-          <div v-if="!presetTags.length" class="text-sm text-gray-400 py-2">No preset tags</div>
-          <div v-else class="tag-list">
-            <div v-for="(t, i) in presetTags" :key="t" class="tag-row">
-              <span>{{ t }}</span>
-              <button @click="delPreset(i)" class="del-btn">Delete</button>
+    <Transition name="modal">
+      <div v-if="showTagMgmt" class="modal-mask" @click.self="showTagMgmt = false">
+        <div class="modal-box modal-tag">
+          <h3 class="modal-title mb-4">Manage Tags</h3>
+          <div class="mb-4">
+            <p class="label-sm">Preset Tags</p>
+            <div v-if="!presetTags.length" class="text-sm text-gray-400 py-2">No preset tags</div>
+            <div v-else class="tag-list">
+              <div v-for="(t, i) in presetTags" :key="t" class="tag-row">
+                <span>{{ t }}</span>
+                <button @click="delPreset(i)" class="del-btn">Delete</button>
+              </div>
             </div>
           </div>
-        </div>
-        <div class="mb-4">
-          <p class="label-sm">Add Preset Tag</p>
-          <div class="flex gap-2">
-            <input v-model="newPreset" placeholder="Tag name" class="form-input flex-1" @keyup.enter="addPreset" />
-            <button @click="addPreset" class="btn-pri text-sm">Add</button>
+          <div class="mb-4">
+            <p class="label-sm">Add Preset Tag</p>
+            <div class="flex gap-2">
+              <input v-model="newPreset" placeholder="Tag name" class="form-input flex-1" @keyup.enter="addPreset" />
+              <button @click="addPreset" class="btn-pri text-sm">Add</button>
+            </div>
           </div>
-        </div>
-        <div class="mb-4">
-          <p class="label-sm">Custom Tag <span class="text-gray-400 font-normal">(this post only)</span></p>
-          <div class="flex gap-2">
-            <input v-model="customTag" placeholder="Temporary tag" class="form-input flex-1" @keyup.enter="addCustom" />
-            <button @click="addCustom" class="btn-sec text-sm">Add</button>
+          <div class="mb-4">
+            <p class="label-sm">Custom Tag <span class="text-gray-400 font-normal">(this post only)</span></p>
+            <div class="flex gap-2">
+              <input v-model="customTag" placeholder="Temporary tag" class="form-input flex-1" @keyup.enter="addCustom" />
+              <button @click="addCustom" class="btn-sec text-sm">Add</button>
+            </div>
           </div>
+          <button @click="showTagMgmt = false" class="btn-pri w-full">Done</button>
         </div>
-        <button @click="showTagMgmt = false" class="btn-pri w-full">Done</button>
       </div>
-    </div>
+    </Transition>
 
     <!-- Settings Modal -->
-    <div v-if="showSettings" class="modal-mask" @click.self="closeSettings">
-      <div class="modal-box modal-settings">
-        <div class="modal-head">
-          <h2 class="modal-title">Stats & Settings</h2>
-          <button @click="closeSettings" class="modal-x">✕</button>
-        </div>
+    <Transition name="modal">
+      <div v-if="showSettings" class="modal-mask" @click.self="closeSettings">
+        <div class="modal-box modal-settings">
+          <div class="modal-head">
+            <h2 class="modal-title">Stats &amp; Settings</h2>
+            <button @click="closeSettings" class="modal-x" aria-label="关闭">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
+            </button>
+          </div>
 
-        <!-- Stats -->
-        <div class="mb-6">
-          <div class="stat-grid">
-            <div class="stat-cell"><span class="stat-num amber">{{ st.total }}</span><span class="stat-label">Total</span></div>
-            <div class="stat-cell"><span class="stat-num green">{{ st.read }}</span><span class="stat-label">Read</span></div>
-            <div class="stat-cell"><span class="stat-num">{{ st.unread }}</span><span class="stat-label">Unread</span></div>
-            <div class="stat-cell"><span class="stat-num amber">{{ st.weeklyRead }}</span><span class="stat-label">This week</span></div>
-            <div class="stat-cell"><span class="stat-num amber">{{ st.monthlyNotes }}</span><span class="stat-label">Notes this month</span></div>
-            <div class="stat-cell"><span class="stat-num amber">{{ st.consecutiveDays }}</span><span class="stat-label">Streak</span></div>
+          <!-- Stats -->
+          <div class="mb-6">
+            <div class="stat-grid">
+              <div class="stat-cell"><span class="stat-num amber">{{ st.total }}</span><span class="stat-label">Total</span></div>
+              <div class="stat-cell"><span class="stat-num green">{{ st.read }}</span><span class="stat-label">Read</span></div>
+              <div class="stat-cell"><span class="stat-num">{{ st.unread }}</span><span class="stat-label">Unread</span></div>
+              <div class="stat-cell"><span class="stat-num amber">{{ st.weeklyRead }}</span><span class="stat-label">This week</span></div>
+              <div class="stat-cell"><span class="stat-num amber">{{ st.monthlyNotes }}</span><span class="stat-label">Notes this month</span></div>
+              <div class="stat-cell"><span class="stat-num amber">{{ st.consecutiveDays }}</span><span class="stat-label">Streak</span></div>
+            </div>
+            <div class="readrate-bar">
+              <span class="text-sm text-gray-500">Read rate</span>
+              <span class="text-2xl font-bold amber-txt">{{ st.readRate }}%</span>
+              <div class="bar-track"><div class="bar-fill" :style="{ width: st.readRate + '%' }"></div></div>
+            </div>
           </div>
-          <div class="readrate-bar">
-            <span class="text-sm text-gray-500">Read rate</span>
-            <span class="text-2xl font-bold amber-txt">{{ st.readRate }}%</span>
-            <div class="bar-track"><div class="bar-fill" :style="{ width: st.readRate + '%' }"></div></div>
-          </div>
-        </div>
 
-        <!-- Data management -->
-        <div class="space-y-3">
-          <button @click="exportData" class="btn-pri w-full">Export Data (JSON)</button>
-          <div>
-            <input ref="fileInput" type="file" accept=".json" @change="importData" class="hidden" />
-            <button @click="$refs.fileInput.click()" class="btn-sec w-full">Import Data (JSON)</button>
+          <!-- Data management -->
+          <div class="space-y-3">
+            <button @click="exportData" class="btn-pri w-full">Export Data (JSON)</button>
+            <div>
+              <input ref="fileInput" type="file" accept=".json" @change="importData" class="hidden" />
+              <button @click="$refs.fileInput.click()" class="btn-sec w-full">Import Data (JSON)</button>
+            </div>
+            <button @click="clearAll" class="btn-del w-full">Clear All Data</button>
           </div>
-          <button @click="clearAll" class="btn-del w-full">Clear All Data</button>
         </div>
       </div>
-    </div>
+    </Transition>
 
     <!-- Post Detail Modal -->
     <PostDetail
@@ -248,12 +282,17 @@
 </template>
 
 <script setup>
-import { ref, reactive, onMounted, nextTick } from 'vue';
+import { ref, reactive, onMounted, watch } from 'vue';
+import { useRoute } from 'vue-router';
 import { postDB, skillsDB, settingsDB, db } from '../db';
 import { useStats } from '../composables/useStats';
+import { useToast } from '../composables/useToast';
 import PostCard from '../components/PostCard.vue';
 import PostDetail from '../components/PostDetail.vue';
 import { useTypewriterState } from '../composables/useTypewriterState';
+
+const route = useRoute();
+const { success, error } = useToast();
 
 // ── Nav ──
 const menuOpen = ref(false);
@@ -315,6 +354,7 @@ const scrollToPosts = () => {
 // ── Posts ──
 const allPosts = ref([]);
 const filtered = ref([]);
+const loading = ref(true);
 const searchQ = ref('');
 const pf = ref('all');
 const rf = ref('all');
@@ -323,9 +363,14 @@ const { calculateStats } = useStats();
 const st = reactive({ total: 0, read: 0, unread: 0, weeklyRead: 0, monthlyNotes: 0, consecutiveDays: 0, readRate: 0 });
 
 const reloadPosts = async () => {
-  allPosts.value = await postDB.getAll();
-  applyFilters();
-  Object.assign(st, await calculateStats());
+  loading.value = true;
+  try {
+    allPosts.value = await postDB.getAll();
+    applyFilters();
+    Object.assign(st, await calculateStats());
+  } finally {
+    loading.value = false;
+  }
 };
 
 const applyFilters = () => {
@@ -374,7 +419,26 @@ const addCustom = () => {
 const removeTag = (tag) => { const i = form.tags.indexOf(tag); if (i !== -1) form.tags.splice(i, 1); };
 
 const autoFill = () => {
-  form.title = prompt('Enter the post title:') || form.title;
+  let url = form.url.trim();
+  if (!url) { error('请先粘贴链接'); return; }
+  if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
+  form.url = url;
+  try {
+    const u = new URL(url);
+    const host = u.hostname.replace(/^www\./, '');
+    if (host.includes('xiaohongshu')) { form.platform = 'xiaohongshu'; form.author = '小红书'; }
+    else if (host.includes('youtube.com') || host.includes('youtu.be')) { form.platform = 'youtube'; form.author = 'YouTube'; }
+    else if (host.includes('x.com') || host.includes('twitter.com')) { form.platform = 'x'; form.author = 'X'; }
+    else { form.platform = 'other'; form.author = host; }
+    if (!form.title.trim()) {
+      const segments = u.pathname.split('/').filter(Boolean);
+      const last = decodeURIComponent(segments[segments.length - 1] || '').replace(/[-_]+/g, ' ');
+      form.title = last || host;
+    }
+    success('已根据链接自动填充');
+  } catch {
+    error('链接格式不正确,请检查后重试');
+  }
 };
 
 const submitPost = async () => {
@@ -387,8 +451,9 @@ const submitPost = async () => {
       thumbnail: String(form.thumb || ''), tags: form.tags.map(String), platform: String(plat)
     });
     closeAddPost();
+    success('收藏成功');
     await reloadPosts();
-  } catch (e) { alert('Save failed: ' + e.message); }
+  } catch (e) { error('保存失败:' + e.message); }
   finally { isSubmitting.value = false; }
 };
 
@@ -412,29 +477,36 @@ const exportData = async () => {
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
     a.download = `kb-backup-${Date.now()}.json`; a.click();
-  } catch (e) { alert('Export failed'); }
+    success('已导出数据');
+  } catch (e) { error('导出失败,请重试'); }
 };
 const importData = async (ev) => {
   const file = ev.target.files[0]; if (!file) return;
   try {
     const data = JSON.parse(await file.text());
-    if (!data.posts) { alert('Invalid backup'); return; }
+    if (!data.posts) { error('备份文件无效'); return; }
     if (!confirm('Import will overwrite all data. Continue?')) return;
     await db.posts.clear(); await db.skills.clear(); await db.settings.clear(); await db.stats.clear();
     if (data.posts.length) await db.posts.bulkAdd(data.posts);
     if (data.skills && data.skills.length) await db.skills.bulkAdd(data.skills);
     if (data.settings) await db.settings.put(data.settings);
     if (data.stats) await db.stats.put(data.stats);
-    alert('Import success!'); await reloadPosts();
-  } catch (e) { alert('Import failed'); }
+    success('导入成功'); await reloadPosts();
+  } catch (e) { error('导入失败,请检查文件格式'); }
   finally { ev.target.value = ''; }
 };
 const clearAll = async () => {
   if (!confirm('Clear all data? This cannot be undone!')) return;
   if (!confirm('Are you sure?')) return;
   await db.posts.clear(); await db.skills.clear(); await db.settings.clear(); await db.stats.clear();
-  alert('All data cleared.'); await reloadPosts();
+  success('数据已清空'); await reloadPosts();
 };
+
+// 从 Skills 页跳转并携带操作意图(修复导航语义)
+watch(() => route.query.action, async (action) => {
+  if (action === 'addpost') await openAddPost();
+  else if (action === 'settings') await openSettings();
+}, { immediate: true });
 
 // ── Post Detail Modal ──
 const showDetail = ref(false);
@@ -457,60 +529,63 @@ const onDeleted = (id) => {
 
 <style scoped>
 /* ── Layout ── */
-.app-root { position: relative; min-height: 100vh; }
+.app-root { position: relative; min-height: 100dvh; }
 
 /* ── Navbar ── */
 .navbar {
   position: fixed; top: 0; left: 0; right: 0; z-index: 50;
-  padding: 16px 20px;
+  padding: 14px 20px;
 }
-@media (min-width: 640px) { .navbar { padding: 20px 32px; } }
+@media (min-width: 640px) { .navbar { padding: 18px 32px; } }
 .nav-inner { display: flex; justify-content: space-between; align-items: center; }
 
-.logo-link { display: flex; align-items: center; gap: 10px; text-decoration: none; color: #000; }
-.logo-asterisk { font-size: 25px; letter-spacing: -0.02em; user-select: none; line-height: 1; }
+.logo-link { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); }
+.logo-asterisk { font-size: 25px; letter-spacing: -0.02em; user-select: none; line-height: 1; color: var(--accent); }
 @media (min-width: 640px) { .logo-asterisk { font-size: 30px; } }
 .logo-text { font-family: var(--font-heading); font-size: 21px; letter-spacing: -0.02em; }
 @media (min-width: 640px) { .logo-text { font-size: 26px; } }
 
-.desk-links { display: none; gap: 32px; }
+.desk-links { display: none; gap: 30px; align-items: center; }
 @media (min-width: 768px) { .desk-links { display: flex; } }
-.nav-btn {
-  font-size: 23px; color: #000; background: none; border: none;
-  text-decoration: underline; text-underline-offset: 2px;
-  cursor: pointer; transition: opacity 0.2s; font-family: var(--font-body);
+.nav-btn, .nav-link-btn {
+  position: relative; font-size: 20px; color: var(--ink); background: none; border: none;
+  text-decoration: none; cursor: pointer; padding: 4px 2px;
+  transition: color 0.2s; font-family: var(--font-body);
 }
-.nav-btn:hover { opacity: 0.6; }
-.nav-link-btn {
-  font-size: 23px; color: #000; background: none;
-  text-decoration: underline; text-underline-offset: 2px;
-  transition: opacity 0.2s; font-family: var(--font-body);
+.nav-btn::after, .nav-link-btn::after {
+  content: ''; position: absolute; left: 0; right: 100%; bottom: 0; height: 2px;
+  background: var(--accent); transition: right 0.25s ease;
 }
-.nav-link-btn:hover { opacity: 0.6; }
+.nav-btn:hover::after, .nav-link-btn:hover::after,
+.nav-link-btn.router-link-active::after { right: 0; }
+.nav-btn:hover, .nav-link-btn:hover,
+.nav-link-btn.router-link-active { color: var(--accent); }
 
 .hamburger { display: flex; flex-direction: column; align-items: center; gap: 5px; background: none; border: none; cursor: pointer; padding: 0; }
 @media (min-width: 768px) { .hamburger { display: none; } }
-.h-bar { display: block; width: 24px; height: 2px; background: #000; transition: all 0.3s; }
+.h-bar { display: block; width: 24px; height: 2px; background: var(--ink); transition: all 0.3s; }
 .h1-open { transform: rotate(45deg) translateY(7px); }
 .h2-open { opacity: 0; }
 .h3-open { transform: rotate(-45deg) translateY(-7px); }
 
 .mob-overlay {
-  position: fixed; inset: 0; z-index: 49; background: rgba(255,255,255,0.95);
-  backdrop-filter: blur(8px); display: flex; flex-direction: column;
+  position: fixed; inset: 0; z-index: 49; background: rgba(251,249,243,0.96);
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  display: flex; flex-direction: column;
   justify-content: center; align-items: flex-start; padding-left: 32px; gap: 32px;
   opacity: 0; pointer-events: none; transition: opacity 0.3s;
 }
 .mob-show { opacity: 1; pointer-events: auto; }
 .mob-links { display: flex; flex-direction: column; gap: 32px; }
 .mob-link {
-  font-size: 32px; font-weight: 500; color: #000; background: none; border: none;
+  font-size: 32px; font-weight: 500; color: var(--ink); background: none; border: none;
   cursor: pointer; text-align: left; font-family: var(--font-body); text-decoration: none;
 }
+.mob-link:hover { color: var(--accent); }
 
 /* ── Hero Section ── */
 .hero-section {
-  position: relative; z-index: 1; height: 100vh;
+  position: relative; z-index: 1; height: 100dvh;
   display: flex; flex-direction: column;
   justify-content: flex-end; padding: 0 20px 48px;
   overflow: hidden; pointer-events: none;
@@ -523,16 +598,16 @@ const onDeleted = (id) => {
 .blur-label {
   pointer-events: none; user-select: none; margin-bottom: 24px;
   font-size: clamp(18px, 4vw, 26px); line-height: 1.3;
-  color: #000; filter: blur(2px);
+  color: var(--ink); filter: blur(2px);
 }
 
 .type-wrap {
-  color: #000; margin-bottom: 24px;
+  color: var(--ink); margin-bottom: 24px;
   font-size: clamp(18px, 4vw, 26px); line-height: 1.35;
   min-height: 54px;
 }
 .cursor {
-  display: inline-block; width: 2px; height: 1.1em; background: #000;
+  display: inline-block; width: 2px; height: 1.1em; background: var(--ink);
   vertical-align: middle; margin-left: 2px;
   animation: blink 1s step-end infinite;
 }
@@ -542,7 +617,7 @@ const onDeleted = (id) => {
 
 .scroll-arrow {
   position: absolute; bottom: 24px; left: 50%; transform: translateX(-50%);
-  z-index: 10; cursor: pointer; color: #000; background: none; border: none;
+  z-index: 10; cursor: pointer; color: var(--ink); background: none; border: none;
   animation: bounce 2s infinite; opacity: 0.6; transition: opacity 0.2s;
   pointer-events: auto;
 }
@@ -556,143 +631,168 @@ const onDeleted = (id) => {
 /* ── Posts Section ── */
 .posts-section {
   position: relative; z-index: 3;
-  background: rgba(245, 244, 241, 0.6);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  min-height: 100vh; padding: 32px 20px 48px;
+  background: rgba(251, 249, 243, 0.72);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  min-height: 100dvh; padding: 32px 20px 64px;
   font-family: var(--font-body);
 }
 @media (min-width: 768px) { .posts-section { padding: 80px 32px 64px; } }
 
 .posts-toolbar {
-  display: flex; flex-wrap: wrap; gap: 12px; max-width: 640px; margin: 0 auto 32px;
+  display: flex; flex-wrap: wrap; gap: 10px; max-width: 720px; margin: 0 auto 36px;
+}
+.toolbar-search { position: relative; flex: 1; min-width: 200px; }
+.toolbar-search-icon {
+  position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+  color: var(--ink-faint); pointer-events: none;
 }
 .toolbar-input {
-  flex: 1; min-width: 200px; padding: 8px 14px; border: 1px solid #D4D4D4;
-  border-radius: 8px; font-size: 14px; background: #fff; outline: none;
+  width: 100%; padding: 10px 14px 10px 34px; border: 1px solid var(--line);
+  border-radius: 10px; font-size: 14px; background: var(--surface); outline: none;
   font-family: var(--font-body);
+  transition: border-color 0.2s, box-shadow 0.2s;
 }
-.toolbar-input:focus { border-color: #000; }
+.toolbar-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(164, 94, 28, 0.12); }
 .toolbar-select {
-  padding: 8px 12px; border: 1px solid #D4D4D4; border-radius: 8px;
-  font-size: 13px; background: #fff; outline: none; cursor: pointer;
-  font-family: var(--font-body); color: #6B7280;
+  padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px;
+  font-size: 13px; background: var(--surface); outline: none; cursor: pointer;
+  font-family: var(--font-body); color: var(--ink-soft);
+  transition: border-color 0.2s;
 }
-.toolbar-select:focus { border-color: #000; }
+.toolbar-select:focus { border-color: var(--accent); }
 
-.empty-state { text-align: center; padding: 64px 0; }
-.empty-text { color: #999; font-size: 18px; margin-bottom: 16px; }
-.empty-btn {
-  padding: 10px 24px; background: #000; color: #fff; border: none;
-  border-radius: 8px; font-size: 14px; cursor: pointer; font-family: var(--font-body);
+.empty-state { text-align: center; padding: 72px 20px; max-width: 420px; margin: 0 auto; }
+.empty-icon {
+  width: 72px; height: 72px; margin: 0 auto 20px; display: flex; align-items: center;
+  justify-content: center; border-radius: 50%; background: var(--accent-soft); color: var(--accent);
 }
-.empty-btn:hover { opacity: 0.8; }
+.empty-title { font-family: var(--font-heading); font-size: 20px; font-weight: 600; color: var(--ink); margin-bottom: 8px; }
+.empty-text { color: var(--ink-faint); font-size: 14px; line-height: 1.7; margin-bottom: 24px; }
+.empty-btn {
+  padding: 12px 28px; background: var(--ink); color: #fff; border: none;
+  border-radius: 12px; font-size: 14px; font-weight: 500; cursor: pointer; font-family: var(--font-body);
+  transition: transform 0.2s, background 0.2s, box-shadow 0.2s;
+}
+.empty-btn:hover { background: var(--accent-deep); box-shadow: var(--shadow-lift); transform: translateY(-1px); }
+.empty-btn:active { transform: scale(0.97); }
 
 .post-grid {
   display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: 20px; max-width: 1200px; margin: 0 auto;
+  gap: 24px; max-width: 1200px; margin: 0 auto;
+}
+
+.skeleton-card {
+  border-radius: var(--radius-lg); overflow: hidden;
+  background: var(--surface); box-shadow: var(--shadow-card);
+}
+.skeleton-thumb { height: 160px; border-radius: 0; }
+.skeleton-card-body { padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+.skeleton-line { height: 12px; }
+
+/* ── PostCard 入场动画 ── */
+.post-grid :deep(.post-card-wrapper) {
+  animation: card-in 0.45s ease both;
 }
 
 /* ── Modal Common ── */
 .modal-mask {
-  position: fixed; inset: 0; z-index: 100; background: rgba(0,0,0,0.4);
+  position: fixed; inset: 0; z-index: 100;
+  background: rgba(23, 21, 15, 0.45);
+  backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
   display: flex; align-items: center; justify-content: center; padding: 20px;
 }
 .modal-box {
-  background: #fff; border-radius: 16px; width: 100%; overflow-y: auto;
-  max-height: 85vh;
+  background: var(--surface); border-radius: var(--radius-xl); width: 100%; overflow-y: auto;
+  max-height: 85dvh; border: 1px solid var(--line); box-shadow: var(--shadow-modal);
 }
-.modal-addpost { max-width: 520px; padding: 28px; }
-.modal-tag { max-width: 440px; padding: 28px; }
-.modal-settings { max-width: 540px; padding: 28px; }
+.modal-addpost { max-width: 540px; padding: 32px; }
+.modal-tag { max-width: 440px; padding: 32px; }
+.modal-settings { max-width: 560px; padding: 32px; }
 
 .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
-.modal-title { font-size: 22px; font-weight: 600; font-family: var(--font-body); }
+.modal-title { font-size: 22px; font-weight: 600; font-family: var(--font-heading); letter-spacing: -0.01em; }
 .modal-x {
   width: 32px; height: 32px; display: flex; align-items: center; justify-content: center;
-  border-radius: 50%; border: none; background: none; cursor: pointer; font-size: 18px; color: #999;
+  border-radius: 50%; border: none; background: none; cursor: pointer; color: var(--ink-faint);
+  transition: background 0.2s, color 0.2s;
 }
-.modal-x:hover { background: #f3f4f6; color: #333; }
+.modal-x:hover { background: var(--surface-soft); color: var(--ink); }
 
 /* ── Add Post Form ── */
 .add-form { display: flex; flex-direction: column; gap: 16px; }
 .form-group { display: flex; flex-direction: column; gap: 6px; }
-.form-group label { font-size: 13px; font-weight: 500; color: #555; }
+.form-group label { font-size: 13px; font-weight: 500; color: var(--ink-soft); }
 .form-input, .form-select {
-  padding: 9px 12px; border: 1px solid #D4D4D4; border-radius: 8px;
-  font-size: 14px; outline: none; font-family: var(--font-body);
+  padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px;
+  font-size: 14px; outline: none; font-family: var(--font-body); background: var(--surface);
+  transition: border-color 0.2s, box-shadow 0.2s;
 }
-.form-input:focus, .form-select:focus { border-color: #000; }
-.thumb-preview { width: 100px; height: 100px; object-fit: cover; border-radius: 8px; margin-top: 6px; }
+.form-input:focus, .form-select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(164, 94, 28, 0.10); }
+.thumb-preview { width: 100px; height: 100px; object-fit: cover; border-radius: 12px; margin-top: 6px; }
 
 .tag-checkboxes { display: flex; flex-wrap: wrap; gap: 8px; }
 .tag-cb { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; font-size: 14px; }
-.cb-input { width: 16px; height: 16px; accent-color: #000; }
+.cb-input { width: 16px; height: 16px; accent-color: var(--accent); }
 .tag-pills { display: flex; flex-wrap: wrap; gap: 6px; }
 .pill {
-  display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px;
-  background: #f3f4f6; border-radius: 6px; font-size: 13px;
+  display: inline-flex; align-items: center; gap: 4px; padding: 5px 12px;
+  background: var(--accent-soft); color: var(--accent-deep); border-radius: 8px; font-size: 13px;
 }
-.pill-x { background: none; border: none; cursor: pointer; font-size: 16px; color: #999; line-height: 1; padding: 0; }
-.pill-x:hover { color: #333; }
+.pill-x { background: none; border: none; cursor: pointer; font-size: 16px; color: var(--ink-faint); line-height: 1; padding: 0; }
+.pill-x:hover { color: var(--ink); }
 
 .tag-list { display: flex; flex-direction: column; gap: 4px; }
-.tag-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: #f9fafb; border-radius: 8px; font-size: 14px; }
-.del-btn { background: none; border: none; color: #dc2626; cursor: pointer; font-size: 12px; }
+.tag-row { display: flex; justify-content: space-between; align-items: center; padding: 9px 12px; background: var(--surface-soft); border: 1px solid var(--line); border-radius: 10px; font-size: 14px; }
+.del-btn { background: none; border: none; color: var(--danger); cursor: pointer; font-size: 12px; }
 .del-btn:hover { text-decoration: underline; }
-.label-sm { font-size: 13px; font-weight: 500; color: #555; margin-bottom: 6px; }
+.label-sm { font-size: 13px; font-weight: 500; color: var(--ink-soft); margin-bottom: 6px; }
 
 .form-actions { display: flex; gap: 12px; margin-top: 8px; justify-content: flex-end; }
 .btn-pri {
-  padding: 10px 20px; background: #000; color: #fff; border: none; border-radius: 8px;
-  font-size: 14px; cursor: pointer; font-family: var(--font-body);
+  padding: 11px 22px; background: var(--ink); color: #fff; border: none; border-radius: 12px;
+  font-size: 14px; font-weight: 500; cursor: pointer; font-family: var(--font-body);
+  transition: transform 0.2s, background 0.2s, box-shadow 0.2s;
 }
-.btn-pri:hover { opacity: 0.85; }
+.btn-pri:hover { background: var(--accent-deep); box-shadow: var(--shadow-lift); }
+.btn-pri:active { transform: scale(0.97); }
 .btn-sec {
-  padding: 10px 20px; background: #fff; color: #333; border: 1px solid #D4D4D4; border-radius: 8px;
+  padding: 11px 22px; background: var(--surface); color: var(--ink-soft); border: 1px solid var(--line); border-radius: 12px;
   font-size: 14px; cursor: pointer; font-family: var(--font-body);
+  transition: transform 0.2s, background 0.2s, border-color 0.2s;
 }
-.btn-sec:hover { background: #f9fafb; }
+.btn-sec:hover { background: var(--surface-soft); border-color: var(--line-strong); }
+.btn-sec:active { transform: scale(0.97); }
 .btn-link {
-  background: none; border: none; color: #000; text-decoration: underline;
+  background: none; border: none; color: var(--accent); text-decoration: underline; text-underline-offset: 2px;
   font-size: 13px; cursor: pointer; font-family: var(--font-body);
 }
 .btn-ghost {
-  padding: 9px 16px; background: #fff; border: 1px solid #D4D4D4; border-radius: 8px;
+  padding: 10px 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
   font-size: 13px; cursor: pointer; white-space: nowrap; font-family: var(--font-body);
+  transition: transform 0.2s, background 0.2s, border-color 0.2s;
 }
-.btn-ghost:hover { background: #f5f5f5; }
+.btn-ghost:hover { background: var(--surface-soft); border-color: var(--line-strong); }
+.btn-ghost:active { transform: scale(0.97); }
 .btn-del {
-  padding: 10px 20px; background: #fff; color: #dc2626; border: 1px solid #fecaca; border-radius: 8px;
+  padding: 11px 22px; background: var(--surface); color: var(--danger); border: 1px solid var(--danger-soft); border-radius: 12px;
   font-size: 14px; cursor: pointer; font-family: var(--font-body);
+  transition: transform 0.2s, background 0.2s;
 }
-.btn-del:hover { background: #fef2f2; }
-.w-full { width: 100%; }
-.mt-2 { margin-top: 8px; }
-.mb-4 { margin-bottom: 16px; }
-.mb-6 { margin-bottom: 24px; }
-.text-sm { font-size: 13px; }
-.text-gray-400 { color: #9ca3af; }
-.font-normal { font-weight: 400; }
-.hidden { display: none; }
-.flex { display: flex; }
-.gap-2 { gap: 8px; }
-.items-center { align-items: center; }
-.justify-between { justify-content: space-between; }
-.space-y-3 > * + * { margin-top: 12px; }
+.btn-del:hover { background: var(--danger-soft); }
+.btn-del:active { transform: scale(0.97); }
 
 /* ── Stats ── */
-.stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 20px; }
-.stat-cell { text-align: center; padding: 16px; border: 1px solid #eee; border-radius: 12px; }
-.stat-num { display: block; font-size: 28px; font-weight: 600; font-family: var(--font-heading); }
-.stat-label { font-size: 12px; color: #999; margin-top: 4px; }
-.amber { color: #D97706; }
-.green { color: #059669; }
+.stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 20px; }
+.stat-cell { text-align: center; padding: 14px 10px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); transition: box-shadow 0.2s, transform 0.2s; }
+.stat-cell:hover { box-shadow: var(--shadow-card); transform: translateY(-1px); }
+.stat-num { display: block; font-size: 28px; font-weight: 600; font-family: var(--font-heading); font-variant-numeric: tabular-nums; }
+.stat-label { font-size: 12px; color: var(--ink-faint); margin-top: 4px; }
+.amber { color: var(--accent); }
+.green { color: var(--success); }
 
-.readrate-bar { padding: 16px; background: #f9fafb; border-radius: 12px; }
-.amber-txt { color: #D97706; }
-.bar-track { width: 100%; height: 8px; background: #e5e5e5; border-radius: 4px; margin-top: 6px; overflow: hidden; }
-.bar-fill { height: 100%; background: linear-gradient(to right, #D97706, #F59E0B); border-radius: 4px; transition: width 0.5s; }
-
-.space-y-3 > * + * { margin-top: 12px; }
+.readrate-bar { padding: 16px; background: var(--surface-soft); border-radius: 14px; }
+.amber-txt { color: var(--accent); }
+.bar-track { width: 100%; height: 8px; background: var(--line); border-radius: 4px; margin-top: 6px; overflow: hidden; }
+.bar-fill { height: 100%; background: linear-gradient(90deg, var(--accent-deep), var(--accent)); border-radius: 4px; transition: width 0.5s; }
 </style>
