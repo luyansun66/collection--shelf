@@ -185,7 +185,7 @@ const markAsUnread = async () => {
   position: relative; background: var(--surface); border-radius: var(--radius-lg); overflow: hidden;
   cursor: pointer; transition: transform 0.25s ease, box-shadow 0.25s ease;
   border: 1px solid var(--line);
-  height: 310px; display: flex; flex-direction: column;
+  height: 315px; display: flex; flex-direction: column;
   box-shadow: var(--shadow-card);
 }
 .post-card:hover { box-shadow: var(--shadow-lift); transform: translateY(-4px); }
