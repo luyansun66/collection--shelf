@@ -11,9 +11,9 @@
           </router-link>
         </div>
         <div class="desk-links">
-          <router-link :to="{ path: '/', query: { action: 'addpost' } }" class="nav-btn">Add Post</router-link>
+          <router-link to="/" class="nav-btn">Add Post</router-link>
           <router-link to="/skills" class="nav-btn nav-active">Skills</router-link>
-          <router-link :to="{ path: '/', query: { action: 'settings' } }" class="nav-btn">Settings</router-link>
+          <router-link to="/" class="nav-btn">Settings</router-link>
         </div>
         <button class="hamburger" @click="menuOpen = !menuOpen" aria-label="Menu">
           <span class="h-bar" :class="{ 'h1-open': menuOpen }"></span>
@@ -25,9 +25,9 @@
 
     <div class="mob-overlay" :class="{ 'mob-show': menuOpen }" @click.self="menuOpen = false">
       <div class="mob-links">
-        <router-link :to="{ path: '/', query: { action: 'addpost' } }" class="mob-link" @click="menuOpen = false">Add Post</router-link>
+        <router-link to="/" class="mob-link" @click="menuOpen = false">Add Post</router-link>
         <router-link to="/skills" class="mob-link" @click="menuOpen = false">Skills</router-link>
-        <router-link :to="{ path: '/', query: { action: 'settings' } }" class="mob-link" @click="menuOpen = false">Settings</router-link>
+        <router-link to="/" class="mob-link" @click="menuOpen = false">Settings</router-link>
       </div>
     </div>
 

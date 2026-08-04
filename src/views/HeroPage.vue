@@ -282,8 +282,7 @@
 </template>
 
 <script setup>
-import { ref, reactive, onMounted, watch } from 'vue';
-import { useRoute, useRouter } from 'vue-router';
+import { ref, reactive, onMounted } from 'vue';
 import { postDB, skillsDB, settingsDB, db } from '../db';
 import { useStats } from '../composables/useStats';
 import { useToast } from '../composables/useToast';
@@ -291,8 +290,6 @@ import PostCard from '../components/PostCard.vue';
 import PostDetail from '../components/PostDetail.vue';
 import { useTypewriterState } from '../composables/useTypewriterState';
 
-const route = useRoute();
-const router = useRouter();
 const { success, error } = useToast();
 
 // ── Nav ──
@@ -502,14 +499,6 @@ const clearAll = async () => {
   await db.posts.clear(); await db.skills.clear(); await db.settings.clear(); await db.stats.clear();
   success('数据已清空'); await reloadPosts();
 };
-
-// 从 Skills 页跳转并携带操作意图(修复导航语义)
-// 处理完动作后清除 query，避免刷新或重新进入页面时弹窗自动弹出
-watch(() => route.query.action, async (action) => {
-  if (action === 'addpost') await openAddPost();
-  else if (action === 'settings') await openSettings();
-  if (action) router.replace({ query: {} });
-}, { immediate: true });
 
 // ── Post Detail Modal ──
 const showDetail = ref(false);
