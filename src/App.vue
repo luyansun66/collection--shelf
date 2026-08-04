@@ -1,5 +1,5 @@
 <script setup>
-import { ref, watch } from 'vue';
+import { ref, watch, onMounted, onBeforeUnmount } from 'vue';
 import { RouterView, useRoute } from 'vue-router';
 import ToastHost from './components/ToastHost.vue';
 
@@ -7,9 +7,46 @@ const route = useRoute();
 
 // ── Shared video (persists across all route changes) ──
 const videoRef = ref(null);
+const videoHidden = ref(false);
+const videoStarted = ref(false);
 const videoSrc = 'https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260530_042513_df96a13b-6155-4f6e-8b93-c9dee66fba08.mp4';
 const SENSITIVITY = 1.5;
 let prevX = null, targetTime = null, isSeeking = false;
+let fallbackTimer = null;
+let cleanup = null;
+
+const onVideoCanPlay = () => { videoStarted.value = true; };
+const onVideoPlaying = () => { videoStarted.value = true; };
+const onVideoError = () => { videoHidden.value = true; };
+
+// 视频超时未开始播放则隐藏，露出页面兜底背景，避免黑屏
+const hideVideoIfStuck = () => {
+  clearTimeout(fallbackTimer);
+  fallbackTimer = setTimeout(() => {
+    if (!videoStarted.value) videoHidden.value = true;
+  }, 4000);
+};
+
+onMounted(() => {
+  hideVideoIfStuck();
+  // Safari 挂起后台标签页后，视频常停在黑帧；回到前台时若未开始播放则强制重载
+  const onVisibilityChange = () => {
+    if (document.visibilityState === 'visible') {
+      const v = videoRef.value;
+      if (v && !videoStarted.value) {
+        v.load();
+        hideVideoIfStuck();
+      }
+    }
+  };
+  document.addEventListener('visibilitychange', onVisibilityChange);
+  cleanup = () => {
+    document.removeEventListener('visibilitychange', onVisibilityChange);
+    clearTimeout(fallbackTimer);
+  };
+});
+
+onBeforeUnmount(() => { if (cleanup) cleanup(); });
 
 const onMouseMove = (e) => {
   if (prevX === null) { prevX = e.clientX; return; }
@@ -78,10 +115,13 @@ watch(() => route.path, (path) => {
       playsinline
       preload="auto"
       class="bg-video"
-      :class="{ 'bg-video-hidden': !isHero }"
+      :class="{ 'bg-video-hidden': !isHero || videoHidden }"
       @seeked="onSeeked"
       @ended="onVideoEnded"
       @loadedmetadata="onMetadata"
+      @canplay="onVideoCanPlay"
+      @playing="onVideoPlaying"
+      @error="onVideoError"
     >
       <source :src="videoSrc" type="video/mp4" />
     </video>
