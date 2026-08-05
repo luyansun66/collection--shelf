@@ -109,9 +109,13 @@ const completeReview = async () => {
 };
 
 const visitOriginal = async () => {
-  if (!localPost.value.isRead && localPost.value.id) {
-    await postDB.markDigested(localPost.value.id, localPost.value.digest || '');
-    localPost.value.isRead = true;
+  if (localPost.value.id) {
+    await postDB.recordVisit(localPost.value.id);
+    localPost.value.lastReadAt = Date.now();
+    localPost.value.readCount = (localPost.value.readCount || 0) + 1;
+    if (localPost.value.status === 'queued') {
+      localPost.value.status = 'reading';
+    }
     notifyChanged();
   }
   window.open(localPost.value.url, '_blank', 'noopener');

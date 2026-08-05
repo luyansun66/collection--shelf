@@ -160,7 +160,21 @@ export const postDB = {
     });
   },
 
+  // 记录一次访问原链接：只更新 lastReadAt，不改变消化状态
+  // 若当前还是待读，则顺带流转到"在读"（访问 = 开始读的信号）
+  async recordVisit(id) {
+    const post = await this.getById(id);
+    if (!post) return;
+    const patch = {
+      lastReadAt: Date.now(),
+      readCount: (post.readCount || 0) + 1
+    };
+    if (post.status === POST_STATUS.QUEUED) patch.status = POST_STATUS.READING;
+    await db.posts.update(id, patch);
+  },
+
   // 标记消化：写入一行笔记 + 安排首次复习
+  // 注意：必须由用户主动点击"标记消化"，写笔记本身不会触发消化
   async markDigested(id, digest) {
     const post = await this.getById(id);
     if (!post) return;
