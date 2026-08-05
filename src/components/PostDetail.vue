@@ -1,238 +1,33 @@
-<template>
-  <Transition name="modal">
-    <div v-if="visible" class="modal-overlay" @click.self="$emit('close')">
-      <div class="modal-container">
-        <!-- 顶部栏 -->
-        <div class="modal-header">
-          <div class="flex gap-2">
-            <button
-              :class="['tab-btn', { active: activeTab === 'info' }]"
-              @click="activeTab = 'info'"
-            >
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><polyline points="14 2 14 8 20 8" /><line x1="16" y1="13" x2="8" y2="13" /><line x1="16" y1="17" x2="8" y2="17" /></svg>
-              信息
-            </button>
-            <button
-              :class="['tab-btn', { active: activeTab === 'notes' }]"
-              @click="activeTab = 'notes'"
-            >
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" /><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" /></svg>
-              笔记 <span v-if="localNotes.length" class="note-count">{{ localNotes.length }}</span>
-            </button>
-          </div>
-          <button class="close-btn" @click="$emit('close')" aria-label="关闭">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
-          </button>
-        </div>
-
-        <div class="modal-body">
-          <!-- ========== 信息标签页 ========== -->
-          <div v-if="activeTab === 'info'">
-            <!-- 非编辑模式 -->
-            <div v-if="!isEditing">
-              <!-- 缩略图 -->
-              <div class="detail-thumb">
-                <img v-if="localPost.thumbnail" :src="localPost.thumbnail" :alt="localPost.title" class="w-full h-full object-cover" />
-                <div v-else class="thumb-fallback">
-                  <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
-                  </svg>
-                </div>
-              </div>
-
-              <div class="detail-body">
-                <h2 class="detail-title">{{ localPost.title || '未命名' }}</h2>
-
-                <div class="detail-meta">
-                  <div class="meta-row"><span class="meta-label">平台</span><span class="meta-value">{{ platformLabel }}</span></div>
-                  <div class="meta-row"><span class="meta-label">作者</span><span class="meta-value">{{ localPost.author || '未知' }}</span></div>
-                  <div class="meta-row"><span class="meta-label">收藏时间</span><span class="meta-value">{{ fullDate }}</span></div>
-                  <div v-if="localPost.readAt" class="meta-row"><span class="meta-label">已读时间</span><span class="meta-value">{{ readDate }}</span></div>
-                  <div class="meta-row">
-                    <span class="meta-label">状态</span>
-                    <button
-                      :class="['status-toggle', localPost.isRead ? 'status-read' : 'status-unread']"
-                      @click="toggleReadStatus"
-                    >
-                      {{ localPost.isRead ? '✓ 已读' : '○ 未读' }}
-                      <span class="toggle-hint">点击切换</span>
-                    </button>
-                  </div>
-                </div>
-
-                <!-- 标签 -->
-                <div class="detail-section">
-                  <h4 class="section-title">标签</h4>
-                  <div v-if="localPost.tags && localPost.tags.length" class="flex flex-wrap gap-2">
-                    <span v-for="tag in localPost.tags" :key="tag" class="tag">{{ tag }}</span>
-                  </div>
-                  <span v-else class="text-gray-400 text-sm">无标签</span>
-                </div>
-
-                <!-- 操作按钮 -->
-                <div class="detail-actions">
-                  <a
-                    :href="localPost.url"
-                    target="_blank"
-                    rel="noopener"
-                    class="btn btn-primary"
-                    @click="markReadOnVisit"
-                  >
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /><polyline points="15 3 21 3 21 9" /><line x1="10" y1="14" x2="21" y2="3" /></svg>
-                    访问原链接
-                  </a>
-                  <button @click="toggleReadStatus" class="btn btn-outline">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12" /></svg>
-                    {{ localPost.isRead ? '标记未读' : '标记已读' }}
-                  </button>
-                  <button @click="startEditing" class="btn btn-outline">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" /><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" /></svg>
-                    编辑
-                  </button>
-                  <button @click="handleDelete" class="btn btn-danger">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6" /><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /></svg>
-                    删除
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            <!-- 编辑模式 -->
-            <div v-else class="p-6">
-              <h3 class="text-lg font-bold text-gray-900 mb-4">编辑帖子</h3>
-
-            <div class="space-y-4">
-              <div>
-                <label class="block text-sm font-medium text-gray-700 mb-1">标题</label>
-                <input v-model="editTitle" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500 focus:outline-none" />
-              </div>
-
-              <div>
-                <label class="block text-sm font-medium text-gray-700 mb-1">平台</label>
-                <select v-model="editPlatform" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500 focus:outline-none">
-                  <option value="xiaohongshu">小红书</option>
-                  <option value="youtube">YouTube</option>
-                  <option value="x">X (Twitter)</option>
-                  <option value="other">其他</option>
-                  <option value="__custom__">自定义...</option>
-                </select>
-                <input v-if="editPlatform === '__custom__'" v-model="editCustomPlatform" type="text" placeholder="输入平台名称（如 Bilibili、知乎等）" class="w-full mt-2 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500 focus:outline-none" />
-              </div>
-
-              <div>
-                <label class="block text-sm font-medium text-gray-700 mb-1">标签</label>
-                <!-- 预设标签复选框 -->
-                <div class="flex flex-wrap gap-2 mb-2">
-                  <label v-for="tag in presetTags" :key="tag" class="inline-flex items-center cursor-pointer">
-                    <input type="checkbox" :value="tag" v-model="editTags" class="w-4 h-4 text-amber-600 rounded" />
-                    <span class="ml-1.5 text-sm text-gray-700">{{ tag }}</span>
-                  </label>
-                </div>
-                <!-- 自定义标签输入 -->
-                <div class="flex gap-2 mb-2">
-                  <input v-model="editCustomTagInput" type="text" placeholder="输入自定义标签..." class="flex-1 px-3 py-1.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" @keyup.enter="addEditCustomTag" />
-                  <button type="button" @click="addEditCustomTag" class="px-3 py-1.5 border border-gray-200 text-gray-700 rounded-lg hover:bg-gray-50 text-sm">添加</button>
-                </div>
-                <!-- 已选标签列表 -->
-                <div v-if="editTags.length > 0" class="flex flex-wrap gap-1.5">
-                  <span v-for="tag in editTags" :key="tag" class="inline-flex items-center gap-1 px-2.5 py-1 bg-amber-50 text-amber-800 rounded-md text-sm">
-                    {{ tag }}
-                    <button type="button" @click="removeEditTag(tag)" class="text-amber-500 hover:text-amber-700 font-bold leading-none">×</button>
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            <div class="flex gap-3 mt-6">
-              <button @click="cancelEditing" class="flex-1 px-4 py-2 border border-gray-200 hover:bg-gray-50 font-medium">取消</button>
-              <button @click="saveEditing" class="flex-1 px-4 py-2 bg-amber-600 text-white rounded-lg hover:bg-amber-700 font-medium">保存</button>
-            </div>
-            </div>
-          </div>
-
-          <!-- ========== 笔记标签页 ========== -->
-          <div v-if="activeTab === 'notes'" class="p-6">
-            <div class="flex items-center justify-between mb-4">
-              <h3 class="text-lg font-bold text-gray-900">笔记 ({{ localNotes.length }})</h3>
-              <button v-if="!isAddingNote" @click="addNewNote" class="btn-sm-primary">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" /></svg>
-                写笔记
-              </button>
-            </div>
-
-            <!-- 新增笔记 -->
-            <div v-if="isAddingNote" class="mb-6">
-              <NoteEditor v-model="newNoteContent" placeholder="写你的笔记..." />
-              <div class="flex gap-3 mt-3">
-                <button @click="cancelNewNote" class="btn-sm-ghost">取消</button>
-                <button @click="saveNewNote" class="btn-sm-primary" :disabled="!newNoteContent.trim()">保存笔记</button>
-              </div>
-            </div>
-
-            <!-- 笔记列表 -->
-            <div v-if="localNotes.length === 0 && !isAddingNote" class="notes-empty">
-              <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" /><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" /></svg>
-              <p>还没有笔记</p>
-            </div>
-
-            <div v-else class="space-y-4">
-              <div v-for="(note, index) in localNotes" :key="note.id" class="note-card">
-                <!-- 查看模式 -->
-                <div v-if="editingNoteIndex !== index">
-                  <div class="flex items-center justify-between mb-2">
-                    <span class="text-xs text-gray-400">{{ formatNoteDate(note.createdAt) }}</span>
-                    <div class="flex gap-1">
-                      <button @click="editNote(index)" class="note-action" aria-label="编辑笔记">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" /><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" /></svg>
-                      </button>
-                      <button @click="deleteNote(index)" class="note-action note-action-danger" aria-label="删除笔记">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6" /><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /></svg>
-                      </button>
-                    </div>
-                  </div>
-                  <div class="note-content" v-html="note.content"></div>
-                </div>
-
-                <!-- 编辑模式 -->
-                <div v-else>
-                  <NoteEditor v-model="editNoteContent" placeholder="编辑笔记..." />
-                  <div class="flex gap-3 mt-3">
-                    <button @click="cancelEditNote" class="btn-sm-ghost">取消</button>
-                    <button @click="saveEditNote(index)" class="btn-sm-primary">保存</button>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </Transition>
-</template>
-
 <script setup>
 import { ref, computed, watch } from 'vue';
-import { postDB, settingsDB } from '../db';
+import {
+  PhX, PhArrowUpRight, PhCheck, PhArchiveBox, PhTrashSimple, PhPencilSimple, PhPlus, PhArrowClockwise, PhBookOpen, PhCaretDown
+} from '@phosphor-icons/vue';
+import NoteEditor from './NoteEditor.vue';
+import { postDB, settingsDB, INTENT_LABEL } from '../db';
 import { useSound } from '../composables/useSound';
 import { useToast } from '../composables/useToast';
-import NoteEditor from './NoteEditor.vue';
+import { useUI } from '../composables/useUI';
+import { platformLabel, formatFullDate } from '../utils/format';
 
 const props = defineProps({
   post: { type: Object, required: true },
   visible: { type: Boolean, default: false }
 });
-const emit = defineEmits(['close', 'update', 'deleted']);
+const emit = defineEmits(['close', 'updated']);
 
-// Tab 状态
-const activeTab = ref('info');
+const ui = useUI();
+const { success, error } = useToast();
+const { playWhooshSound } = useSound();
 
-// 编辑状态
+const localPost = ref({});
+const digestDraft = ref('');
 const isEditing = ref(false);
 const editTitle = ref('');
 const editTags = ref([]);
-const editCustomTagInput = ref('');
 const editPlatform = ref('other');
 const editCustomPlatform = ref('');
+const customTagInput = ref('');
 const presetTags = ref([]);
 
 // 笔记状态
@@ -242,58 +37,15 @@ const newNoteContent = ref('');
 const editingNoteIndex = ref(-1);
 const editNoteContent = ref('');
 
-// 本地响应式帖子副本
-const localPost = ref({});
-
-// 平台标签
-const platformLabel = computed(() => {
-  const known = { xiaohongshu: '小红书', youtube: 'YouTube', x: 'X (Twitter)', other: '其他' };
-  return known[localPost.value.platform] || localPost.value.platform;
-});
-
-// 日期格式化
-const fullDate = computed(() => {
-  return new Date(localPost.value.createdAt).toLocaleString('zh-CN');
-});
-const readDate = computed(() => {
-  if (!localPost.value.readAt) return '';
-  return new Date(localPost.value.readAt).toLocaleString('zh-CN');
-});
-const formatNoteDate = (ts) => {
-  return new Date(ts).toLocaleString('zh-CN');
+const statusLabel = {
+  queued: '待读',
+  reading: '在读',
+  digested: '已消化',
+  archived: '已归档'
 };
 
-const { playWhooshSound } = useSound();
-const { success, error } = useToast();
+const platformLabelText = computed(() => platformLabel(localPost.value.platform));
 
-// 切换已读/未读
-const toggleReadStatus = async () => {
-  if (!localPost.value.id) return;
-  if (localPost.value.isRead) {
-    await postDB.markAsUnread(localPost.value.id);
-    localPost.value.isRead = false;
-    localPost.value.readAt = null;
-  } else {
-    await postDB.markAsRead(localPost.value.id);
-    localPost.value.isRead = true;
-    localPost.value.readAt = Date.now();
-    playWhooshSound();
-  }
-  emit('update');
-};
-
-// 访问原链接时自动标记已读
-const markReadOnVisit = async () => {
-  if (!localPost.value.isRead && localPost.value.id) {
-    await postDB.markAsRead(localPost.value.id);
-    localPost.value.isRead = true;
-    localPost.value.readAt = Date.now();
-    playWhooshSound();
-    emit('update');
-  }
-};
-
-// 同步初始化 localPost（立即执行，不等异步）
 watch(() => props.post, (val) => {
   if (val && Object.keys(val).length) {
     localPost.value = { ...val };
@@ -301,19 +53,92 @@ watch(() => props.post, (val) => {
 }, { immediate: true });
 
 watch(() => props.visible, async (val) => {
-  if (val) {
-    activeTab.value = 'info';
-    isEditing.value = false;
-    isAddingNote.value = false;
-    editingNoteIndex.value = -1;
-    localNotes.value = props.post?.notes ? [...props.post.notes] : [];
+  if (!val) return;
+  isEditing.value = false;
+  isAddingNote.value = false;
+  editingNoteIndex.value = -1;
+  digestDraft.value = localPost.value.digest || '';
+  localNotes.value = props.post?.notes ? [...props.post.notes] : [];
+  const settings = await settingsDB.get();
+  presetTags.value = settings.presetTags || [];
 
-    const settings = await settingsDB.get();
-    presetTags.value = settings.presetTags || [];
+  // 待读内容打开即进入"在读"
+  if (localPost.value.status === 'queued') {
+    await postDB.markReading(localPost.value.id);
+    localPost.value.status = 'reading';
+    localPost.value.lastReadAt = Date.now();
+    localPost.value.readCount = (localPost.value.readCount || 0) + 1;
+    notifyChanged();
   }
 });
 
-// 编辑功能
+const notifyChanged = () => window.dispatchEvent(new CustomEvent('kb:data-changed'));
+
+const markDigested = async () => {
+  if (!localPost.value.id) return;
+  const digest = digestDraft.value.trim();
+  await postDB.markDigested(localPost.value.id, digest);
+  localPost.value.status = 'digested';
+  localPost.value.digest = digest;
+  localPost.value.isRead = true;
+  localPost.value.reviewDueAt = Date.now() + 7 * 86400000;
+  localPost.value.reviewIntervalDays = 7;
+  playWhooshSound();
+  success('已消化，7 天后回来复习');
+  notifyChanged();
+};
+
+const skipDigest = async () => {
+  if (!confirm('跳过笔记直接标记为已消化？下次复习时会再次邀请你补充。')) return;
+  await postDB.markDigested(localPost.value.id, '');
+  localPost.value.status = 'digested';
+  localPost.value.digest = '';
+  playWhooshSound();
+  success('已标记为已消化');
+  notifyChanged();
+};
+
+const completeReview = async () => {
+  if (!localPost.value.id) return;
+  await postDB.completeReview(localPost.value.id);
+  const post = await postDB.getById(localPost.value.id);
+  localPost.value = post;
+  playWhooshSound();
+  success(`复习完成，下次 ${post.reviewIntervalDays} 天后`);
+  notifyChanged();
+};
+
+const visitOriginal = async () => {
+  if (!localPost.value.isRead && localPost.value.id) {
+    await postDB.markDigested(localPost.value.id, localPost.value.digest || '');
+    localPost.value.isRead = true;
+    notifyChanged();
+  }
+  window.open(localPost.value.url, '_blank', 'noopener');
+};
+
+const toggleArchive = async () => {
+  if (localPost.value.status === 'archived') {
+    await postDB.restore(localPost.value.id);
+    localPost.value.status = localPost.value.isRead ? 'digested' : 'queued';
+    success('已恢复');
+  } else {
+    await postDB.archive(localPost.value.id);
+    localPost.value.status = 'archived';
+    success('已归档');
+  }
+  notifyChanged();
+};
+
+const handleDelete = async () => {
+  if (!confirm('确定删除这篇帖子吗？此操作不可恢复。')) return;
+  await postDB.delete(localPost.value.id);
+  success('已删除');
+  notifyChanged();
+  emit('close');
+};
+
+// 编辑
 const startEditing = () => {
   editTitle.value = localPost.value.title || '';
   editTags.value = localPost.value.tags ? [...localPost.value.tags] : [];
@@ -327,66 +152,33 @@ const startEditing = () => {
   }
   isEditing.value = true;
 };
-const cancelEditing = () => { isEditing.value = false; };
-const saveEditing = async () => {
-  const id = localPost.value.id;
-  if (id == null) {
-    console.error('saveEditing: localPost.id is null', localPost.value);
-    error('保存失败:帖子数据不完整,请重新打开');
-    return;
-  }
-  let platform = editPlatform.value;
-  if (platform === '__custom__') {
-    platform = editCustomPlatform.value.trim() || '其他';
-  }
-  try {
-    await postDB.update(id, {
-      title: String(editTitle.value),
-      tags: [...editTags.value],
-      platform: String(platform)
-    });
-    localPost.value.title = editTitle.value;
-    localPost.value.tags = [...editTags.value];
-    localPost.value.platform = String(platform);
-    isEditing.value = false;
-    success('已保存修改');
-    emit('update');
-  } catch (e) {
-    console.error('saveEditing failed:', e);
-    error('保存失败:' + e.message);
-  }
-};
 
-// 编辑模式 - 自定义标签
 const addEditCustomTag = () => {
-  const tag = editCustomTagInput.value.trim();
+  const tag = customTagInput.value.trim();
   if (!tag || editTags.value.includes(tag)) return;
   editTags.value.push(tag);
-  editCustomTagInput.value = '';
-};
-const removeEditTag = (tag) => {
-  const idx = editTags.value.indexOf(tag);
-  if (idx !== -1) editTags.value.splice(idx, 1);
+  customTagInput.value = '';
 };
 
-// 删除功能
-const handleDelete = async () => {
-  if (!localPost.value.id) return;
-  if (!confirm('确定删除这篇帖子吗？')) return;
-  const id = localPost.value.id;
-  await postDB.delete(id);
-  emit('update');
-  emit('close');
-  emit('deleted', id);
+const saveEditing = async () => {
+  let platform = editPlatform.value;
+  if (platform === '__custom__') platform = editCustomPlatform.value.trim() || '其他';
+  await postDB.update(localPost.value.id, {
+    title: String(editTitle.value),
+    tags: [...editTags.value],
+    platform: String(platform)
+  });
+  localPost.value.title = editTitle.value;
+  localPost.value.tags = [...editTags.value];
+  localPost.value.platform = platform;
+  isEditing.value = false;
+  success('已保存修改');
+  notifyChanged();
 };
 
-// 笔记功能
+// 笔记
 const addNewNote = () => {
   isAddingNote.value = true;
-  newNoteContent.value = '';
-};
-const cancelNewNote = () => {
-  isAddingNote.value = false;
   newNoteContent.value = '';
 };
 const saveNewNote = async () => {
@@ -402,180 +194,360 @@ const saveNewNote = async () => {
   newNoteContent.value = '';
   success('笔记已保存');
 };
-
 const editNote = (index) => {
   editingNoteIndex.value = index;
   editNoteContent.value = localNotes.value[index].content;
-};
-const cancelEditNote = () => {
-  editingNoteIndex.value = -1;
-  editNoteContent.value = '';
 };
 const saveEditNote = async (index) => {
   localNotes.value[index].content = editNoteContent.value;
   localNotes.value[index].updatedAt = Date.now();
   await syncNotes();
   editingNoteIndex.value = -1;
-  editNoteContent.value = '';
   success('笔记已更新');
 };
-
 const deleteNote = async (index) => {
   if (!confirm('确定删除这条笔记吗？')) return;
   localNotes.value.splice(index, 1);
   await syncNotes();
 };
-
 const syncNotes = async () => {
   await postDB.update(localPost.value.id, { notes: localNotes.value });
-  emit('update');
+  notifyChanged();
 };
 </script>
 
+<template>
+  <Transition name="modal">
+    <div v-if="visible" class="modal-mask" @click.self="emit('close')">
+      <div class="modal-card detail-modal" role="dialog" aria-modal="true" aria-label="帖子详情">
+        <div class="modal-head">
+          <div class="detail-head-left">
+            <span class="chip" :class="{
+              'chip-status-queued': localPost.status === 'queued',
+              'chip-status-reading': localPost.status === 'reading',
+              'chip-status-digested': localPost.status === 'digested',
+              'chip-status-archived': localPost.status === 'archived'
+            }">{{ statusLabel[localPost.status] || '待读' }}</span>
+            <span class="chip chip-intent-want-read" :class="{
+              'chip-intent-reference': localPost.intent === 'reference',
+              'chip-intent-material': localPost.intent === 'material'
+            }">{{ INTENT_LABEL[localPost.intent] || '想读' }}</span>
+          </div>
+          <button class="modal-x" aria-label="关闭" @click="emit('close')">
+            <PhX :size="18" weight="bold" />
+          </button>
+        </div>
+
+        <div class="modal-body detail-body">
+          <template v-if="!isEditing">
+            <div v-if="localPost.thumbnail" class="detail-thumb">
+              <img :src="localPost.thumbnail" :alt="localPost.title" />
+            </div>
+
+            <h2 class="detail-title">{{ localPost.title || '未命名' }}</h2>
+
+            <div class="detail-meta">
+              <div class="meta-row"><span class="meta-label">平台</span><span class="meta-value">{{ platformLabelText }}</span></div>
+              <div class="meta-row"><span class="meta-label">作者</span><span class="meta-value">{{ localPost.author || '未知' }}</span></div>
+              <div class="meta-row"><span class="meta-label">收藏时间</span><span class="meta-value">{{ formatFullDate(localPost.createdAt) }}</span></div>
+              <div class="meta-row" v-if="localPost.reviewIntervalDays"><span class="meta-label">复习节奏</span><span class="meta-value">每 {{ localPost.reviewIntervalDays }} 天</span></div>
+              <div class="meta-row"><span class="meta-label">阅读次数</span><span class="meta-value">{{ localPost.readCount || 0 }} 次</span></div>
+            </div>
+
+            <!-- 消化区 -->
+            <section class="digest-section">
+              <h3 class="detail-section-title">这条对我有什么用？</h3>
+              <div v-if="localPost.status === 'digested'">
+                <p class="digest-view">{{ localPost.digest || '（未留下笔记）' }}</p>
+                <div class="digest-actions">
+                  <button class="btn btn-primary btn-sm" @click="completeReview">
+                    <PhArrowClockwise :size="14" weight="bold" />
+                    完成复习 · 下次 {{ localPost.reviewIntervalDays }} 天后
+                  </button>
+                </div>
+              </div>
+              <div v-else-if="localPost.status !== 'archived'">
+                <textarea
+                  v-model="digestDraft"
+                  class="textarea"
+                  placeholder="读完后用一句话写下它对你的价值，比如：做个人知识库时值得参考的信息架构。"
+                  aria-label="消化笔记"
+                ></textarea>
+                <div class="digest-actions">
+                  <button class="btn btn-ghost btn-sm" @click="skipDigest">跳过</button>
+                  <button class="btn btn-primary btn-sm" @click="markDigested">
+                    <PhCheck :size="15" weight="bold" />
+                    标记消化
+                  </button>
+                </div>
+              </div>
+            </section>
+
+            <!-- 操作 -->
+            <div class="detail-actions">
+              <a
+                v-if="localPost.url"
+                :href="localPost.url"
+                target="_blank"
+                rel="noopener"
+                class="btn btn-primary detail-action-main"
+                @click="visitOriginal"
+              >
+                访问原链接
+                <span class="btn-icon-ring"><PhArrowUpRight :size="13" weight="bold" /></span>
+              </a>
+              <div class="detail-actions-row">
+                <button class="btn btn-ghost btn-sm" @click="toggleArchive">
+                  <PhArchiveBox :size="15" weight="regular" />
+                  {{ localPost.status === 'archived' ? '恢复' : '归档' }}
+                </button>
+                <button class="btn btn-ghost btn-sm" @click="startEditing">
+                  <PhPencilSimple :size="15" weight="regular" />
+                  编辑
+                </button>
+                <button class="btn btn-danger btn-sm" @click="handleDelete">
+                  <PhTrashSimple :size="15" weight="regular" />
+                  删除
+                </button>
+              </div>
+            </div>
+
+            <!-- 笔记 -->
+            <section class="notes-section">
+              <div class="notes-head">
+                <h3 class="detail-section-title">笔记 ({{ localNotes.length }})</h3>
+                <button v-if="!isAddingNote" class="btn btn-ghost btn-sm" @click="addNewNote">
+                  <PhPlus :size="14" weight="bold" />
+                  写笔记
+                </button>
+              </div>
+
+              <div v-if="isAddingNote" class="note-editor-block">
+                <NoteEditor v-model="newNoteContent" placeholder="写你的笔记..." />
+                <div class="note-editor-actions">
+                  <button class="btn btn-ghost btn-sm" @click="isAddingNote = false">取消</button>
+                  <button class="btn btn-primary btn-sm" :disabled="!newNoteContent.trim()" @click="saveNewNote">保存笔记</button>
+                </div>
+              </div>
+
+              <div v-if="localNotes.length === 0 && !isAddingNote" class="notes-empty">
+                <PhBookOpen :size="26" weight="thin" />
+                <p>还没有笔记</p>
+              </div>
+
+              <div v-else class="notes-list">
+                <div v-for="(note, index) in localNotes" :key="note.id" class="note-card">
+                  <div v-if="editingNoteIndex !== index">
+                    <div class="note-head">
+                      <span class="note-date">{{ new Date(note.createdAt).toLocaleString('zh-CN') }}</span>
+                      <div class="note-actions">
+                        <button class="note-action" aria-label="编辑笔记" @click="editNote(index)">
+                          <PhPencilSimple :size="13" weight="regular" />
+                        </button>
+                        <button class="note-action note-action-danger" aria-label="删除笔记" @click="deleteNote(index)">
+                          <PhTrashSimple :size="13" weight="regular" />
+                        </button>
+                      </div>
+                    </div>
+                    <div class="note-content" v-html="note.content"></div>
+                  </div>
+                  <div v-else>
+                    <NoteEditor v-model="editNoteContent" placeholder="编辑笔记..." />
+                    <div class="note-editor-actions">
+                      <button class="btn btn-ghost btn-sm" @click="editingNoteIndex = -1">取消</button>
+                      <button class="btn btn-primary btn-sm" @click="saveEditNote(index)">保存</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+          </template>
+
+          <!-- 编辑模式 -->
+          <template v-else>
+            <h3 class="detail-section-title">编辑帖子</h3>
+            <div class="edit-form">
+              <div class="field">
+                <label class="label" for="edit-title">标题</label>
+                <input id="edit-title" v-model="editTitle" class="input" />
+              </div>
+              <div class="field">
+                <label class="label" for="edit-platform">平台</label>
+                <div class="select-wrap">
+                  <select id="edit-platform" v-model="editPlatform" class="select">
+                    <option value="xiaohongshu">小红书</option>
+                    <option value="youtube">YouTube</option>
+                    <option value="x">X</option>
+                    <option value="other">其他</option>
+                    <option value="__custom__">自定义...</option>
+                  </select>
+                  <span class="select-caret"><PhCaretDown :size="14" weight="bold" /></span>
+                </div>
+                <input v-if="editPlatform === '__custom__'" v-model="editCustomPlatform" type="text" placeholder="平台名称" class="input" style="margin-top: 8px" />
+              </div>
+              <div class="field">
+                <span class="label">标签</span>
+                <div class="tag-checkboxes">
+                  <label v-for="tag in presetTags" :key="tag" class="tag-cb">
+                    <input type="checkbox" :value="tag" v-model="editTags" class="cb-input" />
+                    <span>{{ tag }}</span>
+                  </label>
+                </div>
+                <div class="tag-add-row">
+                  <input v-model="customTagInput" type="text" placeholder="自定义标签..." class="input" @keyup.enter.prevent="addEditCustomTag" />
+                  <button type="button" class="btn btn-ghost btn-sm" @click="addEditCustomTag">添加</button>
+                </div>
+                <div v-if="editTags.length" class="tag-pills">
+                  <span v-for="tag in editTags" :key="tag" class="tag">{{ tag }}</span>
+                </div>
+              </div>
+              <div class="edit-actions">
+                <button class="btn btn-ghost" @click="isEditing = false">取消</button>
+                <button class="btn btn-primary" @click="saveEditing">保存</button>
+              </div>
+            </div>
+          </template>
+        </div>
+      </div>
+    </div>
+  </Transition>
+</template>
+
 <style scoped>
-.modal-overlay {
-  position: fixed; inset: 0; background: rgba(23, 21, 15, 0.5);
-  backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
-  display: flex; align-items: center; justify-content: center;
-  z-index: 100; padding: 20px;
-}
-.modal-container {
-  background: var(--surface); border-radius: var(--radius-xl); width: 100%; max-width: 660px;
-  max-height: 90dvh; display: flex; flex-direction: column;
-  border: 1px solid var(--line);
-  box-shadow: var(--shadow-modal);
-}
-.modal-header {
-  display: flex; align-items: center; justify-content: space-between;
-  padding: 16px 20px; border-bottom: 1px solid var(--line);
-  flex-shrink: 0;
-}
-.tab-btn {
-  display: inline-flex; align-items: center; gap: 6px;
-  padding: 8px 14px; border-radius: 10px; font-size: 0.9rem;
-  font-weight: 500; transition: all 0.2s; cursor: pointer; border: none; background: none;
-  font-family: var(--font-body);
-}
-.tab-btn.active { background: var(--accent-soft); color: var(--accent-deep); }
-.tab-btn:not(.active) { color: var(--ink-soft); }
-.tab-btn:hover:not(.active) { background: var(--surface-soft); }
-.note-count {
-  display: inline-block; margin-left: 4px; padding: 1px 6px;
-  background: var(--accent); color: white; border-radius: 10px;
-  font-size: 0.7rem; vertical-align: super;
-}
-.close-btn {
-  width: 32px; height: 32px; display: flex; align-items: center;
-  justify-content: center; border-radius: 50%; color: var(--ink-faint);
-  border: none; background: none; cursor: pointer;
-  transition: all 0.2s;
-}
-.close-btn:hover { background: var(--surface-soft); color: var(--ink); }
+.detail-modal { max-width: 640px; }
+.detail-head-left { display: flex; gap: 8px; }
+.detail-body { padding: 0 24px 28px; }
 
-.modal-body { overflow-y: auto; flex: 1; }
-
-.detail-thumb { width: 100%; height: 240px; background: var(--surface-soft); position: relative; }
-.thumb-fallback {
-  width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;
-  color: var(--ink-faint);
+.detail-thumb {
+  width: 100%;
+  height: 220px;
+  border-radius: var(--radius-card);
+  overflow: hidden;
+  margin-top: 20px;
+  background: var(--surface-soft);
 }
-.detail-body { padding: 20px; }
+.detail-thumb img { width: 100%; height: 100%; object-fit: cover; }
 
 .detail-title {
-  font-family: var(--font-heading);
-  font-size: 1.5rem; font-weight: 700; color: var(--ink); letter-spacing: -0.01em;
-  margin: 0 0 12px 0; line-height: 1.4; word-break: break-word;
+  margin: 22px 0 14px;
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1.35;
+  word-break: break-word;
 }
 
-.detail-meta { margin-bottom: 16px; }
+.detail-meta { margin-bottom: 22px; }
 .meta-row {
-  display: flex; align-items: center; padding: 6px 0;
-  border-bottom: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  padding: 7px 0;
 }
-.meta-label { width: 80px; font-size: 0.8rem; color: var(--ink-faint); flex-shrink: 0; }
-.meta-value { font-size: 0.9rem; color: var(--ink-soft); }
+.detail-meta { border-bottom: 1px solid var(--line); padding-bottom: 8px; }
+.meta-label { width: 84px; font-size: 12.5px; color: var(--ink-faint); flex-shrink: 0; }
+.meta-value { font-size: 13.5px; color: var(--ink-soft); }
 
-.status-toggle {
-  display: inline-flex; align-items: center; gap: 6px;
-  padding: 2px 10px; border-radius: 6px;
-  font-size: 0.8rem; font-weight: 600; cursor: pointer;
-  transition: all 0.2s; border: none; font-family: var(--font-body);
+.digest-section {
+  padding: 18px;
+  border-radius: var(--radius-card);
+  background: var(--surface-soft);
+  border: 1px solid var(--line);
+  margin-bottom: 18px;
 }
-.status-toggle:hover { opacity: 0.8; }
-.status-toggle .toggle-hint {
-  font-size: 0.65rem; font-weight: 400; opacity: 0;
-  transition: opacity 0.2s; color: inherit;
+.detail-section-title { font-size: 14.5px; font-weight: 700; margin: 0 0 12px; }
+.digest-view {
+  margin: 0 0 12px;
+  font-size: 14px;
+  color: var(--accent-deep);
+  line-height: 1.7;
+  background: var(--accent-soft);
+  border-radius: 12px;
+  padding: 12px 14px;
 }
-.status-toggle:hover .toggle-hint { opacity: 0.6; }
-.status-read { background: var(--success-soft); color: var(--success); }
-.status-unread { background: var(--accent-soft); color: var(--accent-deep); border: 1px solid rgba(164, 94, 28, 0.22); }
+.digest-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 10px; }
 
-.detail-section { margin-bottom: 20px; }
-.section-title { font-size: 0.85rem; font-weight: 600; color: var(--ink-soft); margin-bottom: 6px; }
-.tag {
-  display: inline-block; padding: 4px 10px; background: var(--accent-soft);
-  color: var(--accent-deep); border-radius: 8px; font-size: 0.8rem; font-weight: 500;
-}
+.detail-actions { display: flex; flex-direction: column; gap: 10px; margin-bottom: 26px; }
+.detail-action-main { align-self: flex-start; justify-content: center; }
+.detail-actions-row { display: flex; gap: 10px; }
 
-.detail-actions { display: flex; flex-direction: column; gap: 8px; }
-.btn {
-  display: flex; align-items: center; justify-content: center; gap: 8px;
-  width: 100%; padding: 11px; text-align: center;
-  border-radius: 12px; font-size: 0.9rem; font-weight: 500;
-  transition: all 0.2s; text-decoration: none; cursor: pointer; border: none;
-  font-family: var(--font-body);
+.notes-section { border-top: 1px solid var(--line); padding-top: 20px; }
+.notes-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
 }
-.btn:active { transform: scale(0.98); }
-.btn-primary { background: var(--ink); color: white; }
-.btn-primary:hover { background: var(--accent-deep); box-shadow: var(--shadow-lift); }
-.btn-outline { background: var(--surface); color: var(--ink-soft); border: 1px solid var(--line); }
-.btn-outline:hover { background: var(--surface-soft); border-color: var(--line-strong); }
-.btn-danger { background: var(--surface); color: var(--danger); border: 1px solid var(--danger-soft); }
-.btn-danger:hover { background: var(--danger-soft); }
-
-/* 小号按钮 */
-.btn-sm-primary {
-  display: inline-flex; align-items: center; gap: 6px;
-  padding: 8px 14px; background: var(--ink); color: white; border: none;
-  border-radius: 10px; font-size: 0.85rem; font-weight: 500; cursor: pointer;
-  font-family: var(--font-body); transition: background 0.2s, transform 0.2s;
-}
-.btn-sm-primary:hover { background: var(--accent-deep); }
-.btn-sm-primary:active { transform: scale(0.97); }
-.btn-sm-primary:disabled { opacity: 0.5; cursor: not-allowed; }
-.btn-sm-ghost {
-  display: inline-flex; align-items: center; gap: 6px;
-  padding: 8px 14px; background: var(--surface-soft); color: var(--ink-soft); border: none;
-  border-radius: 10px; font-size: 0.85rem; font-weight: 500; cursor: pointer;
-  font-family: var(--font-body); transition: background 0.2s, transform 0.2s;
-}
-.btn-sm-ghost:hover { background: var(--line); }
-.btn-sm-ghost:active { transform: scale(0.97); }
-
-/* 笔记 */
 .notes-empty {
-  text-align: center; padding: 56px 0; color: var(--ink-faint);
-  display: flex; flex-direction: column; align-items: center; gap: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  color: var(--ink-faint);
+  font-size: 13.5px;
+  padding: 44px 0;
 }
+.notes-list { display: flex; flex-direction: column; gap: 12px; }
 .note-card {
-  background: var(--surface-soft); border: 1px solid var(--line);
-  border-radius: 14px; padding: 14px;
+  background: var(--surface-soft);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 14px;
 }
+.note-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+.note-date { font-size: 12px; color: var(--ink-faint); }
+.note-actions { display: flex; gap: 4px; }
 .note-action {
-  width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center;
-  border-radius: 8px; border: none; background: none; color: var(--ink-faint);
-  cursor: pointer; transition: all 0.2s;
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 8px;
+  background: none;
+  color: var(--ink-faint);
+  cursor: pointer;
+  transition: background var(--duration-fast) var(--ease-out-expo), color var(--duration-fast) var(--ease-out-expo);
 }
 .note-action:hover { background: var(--line); color: var(--ink); }
 .note-action-danger:hover { background: var(--danger-soft); color: var(--danger); }
-.note-content { font-size: 0.88rem; line-height: 1.6; color: var(--ink-soft); }
+.note-content { font-size: 13.5px; line-height: 1.7; color: var(--ink-soft); }
 .note-content :deep(img) { max-width: 100%; border-radius: 8px; margin: 8px 0; }
 .note-content :deep(p) { margin: 0 0 8px; }
 .note-content :deep(ul), .note-content :deep(ol) { padding-left: 20px; }
-.note-content :deep(h1) { font-size: 1.4rem; font-weight: 700; }
-.note-content :deep(h2) { font-size: 1.2rem; font-weight: 700; }
+.note-content :deep(h1) { font-size: 1.3rem; font-weight: 700; }
+.note-content :deep(h2) { font-size: 1.15rem; font-weight: 700; }
 .note-content :deep(h3) { font-size: 1.05rem; font-weight: 600; }
-.note-content :deep(blockquote) {
-  border-left: 3px solid var(--accent); padding-left: 12px; color: var(--ink-soft);
+.note-content :deep(blockquote) { border-left: 3px solid var(--accent); padding-left: 12px; color: var(--ink-soft); }
+
+.note-editor-block { margin-bottom: 14px; }
+.note-editor-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 10px; }
+
+.edit-form { display: flex; flex-direction: column; gap: 16px; }
+.tag-checkboxes { display: flex; flex-wrap: wrap; gap: 8px; }
+.tag-cb {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  font-size: 13px;
+  cursor: pointer;
+}
+.cb-input { width: 15px; height: 15px; accent-color: var(--accent); }
+.tag-add-row { display: flex; gap: 10px; }
+.tag-add-row .input { flex: 1; }
+.tag-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.edit-actions { display: flex; justify-content: flex-end; gap: 10px; }
+
+@media (max-width: 640px) {
+  .detail-body { padding: 0 16px 24px; }
+  .detail-thumb { height: 180px; }
+  .detail-actions-row { flex-wrap: wrap; }
 }
 </style>

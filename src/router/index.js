@@ -1,23 +1,26 @@
 import { createRouter, createWebHistory } from 'vue-router';
-import HeroPage from '../views/HeroPage.vue';
-import SkillsPage from '../views/SkillsPage.vue';
+import TodayView from '../views/TodayView.vue';
+import LibraryView from '../views/LibraryView.vue';
 
 const routes = [
   {
     path: '/',
-    name: 'Hero',
-    component: HeroPage
+    name: 'today',
+    component: TodayView
   },
   {
-    path: '/skills',
-    name: 'Skills',
-    component: SkillsPage
+    path: '/library',
+    name: 'library',
+    component: LibraryView
   }
 ];
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
-  routes
+  routes,
+  scrollBehavior() {
+    return { top: 0 };
+  }
 });
 
 export default router;

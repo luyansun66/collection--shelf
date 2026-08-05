@@ -1,4 +1,3 @@
-import { computed } from 'vue';
 import { postDB, statsDB } from '../db';
 
 export function useStats() {
@@ -12,25 +11,27 @@ export function useStats() {
     const consecutiveDays = await statsDB.updateConsecutiveDays();
 
     const total = posts.length;
-    const read = posts.filter(p => p.isRead).length;
-    const unread = posts.filter(p => !p.isRead).length;
+    const queued = posts.filter((p) => p.status === 'queued').length;
+    const digested = posts.filter((p) => p.status === 'digested').length;
+    const archived = posts.filter((p) => p.status === 'archived').length;
 
-    const weeklyRead = posts.filter(p =>
-      p.isRead && p.readAt >= thisWeekStart.getTime()
+    const weeklyDigested = posts.filter((p) =>
+      p.digestedAt && p.digestedAt >= thisWeekStart.getTime()
     ).length;
 
     const monthlyNotes = posts.reduce((sum, p) =>
-      sum + (p.notes || []).filter(n => n.createdAt >= thisMonthStart.getTime()).length,
+      sum + (p.notes || []).filter((n) => n.createdAt >= thisMonthStart.getTime()).length,
       0
     );
 
-    const readRate = total > 0 ? Math.round((read / total) * 100) : 0;
+    const readRate = total > 0 ? Math.round((digested / total) * 100) : 0;
 
     return {
       total,
-      read,
-      unread,
-      weeklyRead,
+      queued,
+      digested,
+      archived,
+      weeklyDigested,
       monthlyNotes,
       consecutiveDays,
       readRate
@@ -44,7 +45,5 @@ export function useStats() {
     return new Date(d.setDate(diff));
   };
 
-  return {
-    calculateStats
-  };
+  return { calculateStats };
 }

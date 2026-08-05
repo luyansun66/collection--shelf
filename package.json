@@ -9,6 +9,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@phosphor-icons/vue": "^2.2.1",
     "browser-image-compression": "^2.0.2",
     "dexie": "^4.4.4",
     "hammerjs": "^2.0.8",

@@ -3,20 +3,9 @@
     <TransitionGroup name="toast">
       <div v-for="t in toasts" :key="t.id" class="toast" :class="`toast-${t.type}`">
         <span class="toast-icon">
-          <svg v-if="t.type === 'success'" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
-            <polyline points="22 4 12 14.01 9 11.01" />
-          </svg>
-          <svg v-else-if="t.type === 'error'" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="10" />
-            <line x1="12" y1="8" x2="12" y2="12" />
-            <line x1="12" y1="16" x2="12.01" y2="16" />
-          </svg>
-          <svg v-else width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="10" />
-            <line x1="12" y1="16" x2="12" y2="12" />
-            <line x1="12" y1="8" x2="12.01" y2="8" />
-          </svg>
+          <PhCheckCircle v-if="t.type === 'success'" :size="16" weight="bold" />
+          <PhWarningCircle v-else-if="t.type === 'error'" :size="16" weight="bold" />
+          <PhInfo v-else :size="16" weight="bold" />
         </span>
         <span>{{ t.message }}</span>
       </div>
@@ -26,6 +15,7 @@
 
 <script setup>
 import { ref, onMounted, onUnmounted } from 'vue';
+import { PhCheckCircle, PhWarningCircle, PhInfo } from '@phosphor-icons/vue';
 
 const TOAST_EVENT = 'kb:toast';
 const DURATION = 3200;

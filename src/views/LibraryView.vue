@@ -1,0 +1,170 @@
+<script setup>
+import { ref, onMounted, onBeforeUnmount } from 'vue';
+import { PhMagnifyingGlass, PhPlus, PhCaretDown } from '@phosphor-icons/vue';
+import PostCard from '../components/PostCard.vue';
+import { postDB } from '../db';
+import { useUI } from '../composables/useUI';
+
+const ui = useUI();
+const loading = ref(true);
+const allPosts = ref([]);
+const filtered = ref([]);
+const searchQ = ref('');
+const statusFilter = ref('all');
+const platformFilter = ref('all');
+const sortOrder = ref('newest');
+
+const load = async () => {
+  loading.value = true;
+  try {
+    allPosts.value = await postDB.getAll();
+    applyFilters();
+  } finally {
+    loading.value = false;
+  }
+};
+
+const applyFilters = () => {
+  let p = [...allPosts.value];
+  if (statusFilter.value !== 'all') p = p.filter((x) => x.status === statusFilter.value);
+  if (platformFilter.value !== 'all') p = p.filter((x) => x.platform === platformFilter.value);
+  if (searchQ.value.trim()) {
+    const kw = searchQ.value.toLowerCase();
+    p = p.filter((x) =>
+      (x.title || '').toLowerCase().includes(kw) ||
+      (x.digest || '').toLowerCase().includes(kw) ||
+      (x.tags || []).some((t) => t.toLowerCase().includes(kw))
+    );
+  }
+  p.sort((a, b) => sortOrder.value === 'newest' ? b.createdAt - a.createdAt : a.createdAt - b.createdAt);
+  filtered.value = p;
+};
+
+onMounted(() => {
+  load();
+  window.addEventListener('kb:data-changed', load);
+});
+onBeforeUnmount(() => {
+  window.removeEventListener('kb:data-changed', load);
+});
+</script>
+
+<template>
+  <div class="library-page">
+    <header class="library-head" v-reveal>
+      <h1 class="library-title">全部内容</h1>
+      <p class="library-sub">你的收藏，都在这里。</p>
+    </header>
+
+    <div class="library-toolbar" v-reveal>
+      <div class="search-box">
+        <PhMagnifyingGlass :size="16" weight="regular" class="search-icon" />
+        <input
+          v-model="searchQ"
+          type="text"
+          placeholder="搜索标题、标签、笔记..."
+          class="input search-input"
+          aria-label="搜索帖子"
+          @input="applyFilters"
+        />
+      </div>
+      <div class="select-wrap">
+        <select v-model="statusFilter" class="select toolbar-select" @change="applyFilters" aria-label="状态筛选">
+          <option value="all">全部状态</option>
+          <option value="queued">待读</option>
+          <option value="reading">在读</option>
+          <option value="digested">已消化</option>
+          <option value="archived">已归档</option>
+        </select>
+        <span class="select-caret"><PhCaretDown :size="14" weight="bold" /></span>
+      </div>
+      <div class="select-wrap">
+        <select v-model="platformFilter" class="select toolbar-select" @change="applyFilters" aria-label="平台筛选">
+          <option value="all">全部平台</option>
+          <option value="xiaohongshu">小红书</option>
+          <option value="youtube">YouTube</option>
+          <option value="x">X</option>
+          <option value="other">其他</option>
+        </select>
+        <span class="select-caret"><PhCaretDown :size="14" weight="bold" /></span>
+      </div>
+      <div class="select-wrap">
+        <select v-model="sortOrder" class="select toolbar-select" @change="applyFilters" aria-label="排序">
+          <option value="newest">最新收藏</option>
+          <option value="oldest">最早收藏</option>
+        </select>
+        <span class="select-caret"><PhCaretDown :size="14" weight="bold" /></span>
+      </div>
+    </div>
+
+    <div v-if="loading" class="library-grid" aria-label="正在加载">
+      <div v-for="n in 6" :key="n" class="skeleton library-skeleton"></div>
+    </div>
+
+    <div v-else-if="filtered.length === 0" class="empty-state">
+      <div class="empty-icon">
+        <PhMagnifyingGlass :size="32" weight="thin" />
+      </div>
+      <h2 class="empty-title">
+        {{ allPosts.length === 0 ? '还没有收藏' : '没有匹配的内容' }}
+      </h2>
+      <p class="empty-text">
+        {{ allPosts.length === 0 ? '把值得回看的帖子存进来，开始建立你的知识流。' : '换个关键词或筛选条件试试。' }}
+      </p>
+      <button v-if="allPosts.length === 0" class="btn btn-primary" style="margin-top: 18px" @click="ui.openSave">
+        <PhPlus :size="16" weight="bold" />
+        添加第一篇
+      </button>
+    </div>
+
+    <div v-else class="library-grid">
+      <PostCard v-for="post in filtered" :key="post.id" :post="post" />
+    </div>
+  </div>
+</template>
+
+<style scoped>
+.library-page {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 48px 20px 96px;
+}
+.library-head { margin-bottom: 32px; }
+.library-title {
+  margin: 0 0 8px;
+  font-size: clamp(28px, 4vw, 38px);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+.library-sub { margin: 0; color: var(--ink-soft); font-size: 14.5px; }
+
+.library-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 28px;
+}
+.search-box { position: relative; flex: 1; min-width: 220px; }
+.search-icon {
+  position: absolute;
+  left: 13px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--ink-faint);
+  pointer-events: none;
+}
+.search-input { padding-left: 38px; }
+.toolbar-select { width: auto; }
+
+.library-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 22px;
+}
+.library-skeleton { height: 300px; }
+
+@media (max-width: 640px) {
+  .library-page { padding: 36px 16px 80px; }
+  .toolbar-select { flex: 1; min-width: 120px; }
+}
+</style>
