@@ -33,7 +33,7 @@ export const POST_STATUS = {
   ARCHIVED: 'archived'
 };
 
-// 保存时的轻决策意图
+// 保存时的轻决策用途
 export const POST_INTENT = {
   WANT_READ: 'want-read',
   REFERENCE: 'reference',

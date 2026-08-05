@@ -382,8 +382,8 @@ const syncNotes = async () => {
             <h3 class="detail-section-title">编辑帖子</h3>
             <div class="edit-form">
               <div class="field">
-                <span class="label">使用意图</span>
-                <div class="edit-intent-group" role="radiogroup" aria-label="使用意图">
+                <span class="label">使用用途</span>
+                <div class="edit-intent-group" role="radiogroup" aria-label="使用用途">
                   <button
                     v-for="opt in INTENT_OPTIONS"
                     :key="opt.value"

@@ -72,7 +72,7 @@ onBeforeUnmount(() => {
       </div>
       <div class="select-wrap">
         <select v-model="statusFilter" class="select toolbar-select" @change="applyFilters" aria-label="状态筛选">
-          <option value="all">全部状态</option>
+          <option value="all">状态</option>
           <option value="queued">待读</option>
           <option value="reading">在读</option>
           <option value="digested">已消化</option>
@@ -81,8 +81,8 @@ onBeforeUnmount(() => {
         <span class="select-caret"><PhCaretDown :size="14" weight="bold" /></span>
       </div>
       <div class="select-wrap">
-        <select v-model="intentFilter" class="select toolbar-select" @change="applyFilters" aria-label="意图筛选">
-          <option value="all">全部意图</option>
+        <select v-model="intentFilter" class="select toolbar-select" @change="applyFilters" aria-label="用途筛选">
+          <option value="all">用途</option>
           <option value="want-read">想读</option>
           <option value="reference">参考</option>
           <option value="material">素材</option>

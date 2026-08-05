@@ -151,10 +151,10 @@ onMounted(async () => {
         </div>
 
         <form class="modal-body save-form" @submit.prevent="submit">
-          <!-- 意图选择 -->
+          <!-- 用途选择 -->
           <div class="field">
             <span class="label">这条内容，你想怎么用？</span>
-            <div class="intent-group" role="radiogroup" aria-label="使用意图">
+            <div class="intent-group" role="radiogroup" aria-label="使用用途">
               <button
                 v-for="opt in INTENT_OPTIONS"
                 :key="opt.value"
