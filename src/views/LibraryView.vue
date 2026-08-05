@@ -11,6 +11,7 @@ const allPosts = ref([]);
 const filtered = ref([]);
 const searchQ = ref('');
 const statusFilter = ref('all');
+const intentFilter = ref('all');
 const platformFilter = ref('all');
 const sortOrder = ref('newest');
 
@@ -27,6 +28,7 @@ const load = async () => {
 const applyFilters = () => {
   let p = [...allPosts.value];
   if (statusFilter.value !== 'all') p = p.filter((x) => x.status === statusFilter.value);
+  if (intentFilter.value !== 'all') p = p.filter((x) => x.intent === intentFilter.value);
   if (platformFilter.value !== 'all') p = p.filter((x) => x.platform === platformFilter.value);
   if (searchQ.value.trim()) {
     const kw = searchQ.value.toLowerCase();
@@ -75,6 +77,15 @@ onBeforeUnmount(() => {
           <option value="reading">在读</option>
           <option value="digested">已消化</option>
           <option value="archived">已归档</option>
+        </select>
+        <span class="select-caret"><PhCaretDown :size="14" weight="bold" /></span>
+      </div>
+      <div class="select-wrap">
+        <select v-model="intentFilter" class="select toolbar-select" @change="applyFilters" aria-label="意图筛选">
+          <option value="all">全部意图</option>
+          <option value="want-read">想读</option>
+          <option value="reference">参考</option>
+          <option value="material">素材</option>
         </select>
         <span class="select-caret"><PhCaretDown :size="14" weight="bold" /></span>
       </div>
