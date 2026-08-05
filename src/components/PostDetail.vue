@@ -27,8 +27,15 @@ const editTitle = ref('');
 const editTags = ref([]);
 const editPlatform = ref('other');
 const editCustomPlatform = ref('');
+const editIntent = ref('want-read');
 const customTagInput = ref('');
 const presetTags = ref([]);
+
+const INTENT_OPTIONS = [
+  { value: 'want-read', label: '想读', desc: '排队消化' },
+  { value: 'reference', label: '参考', desc: '需要时翻阅' },
+  { value: 'material', label: '素材', desc: '创作时取用' }
+];
 
 // 笔记状态
 const localNotes = ref([]);
@@ -146,6 +153,7 @@ const handleDelete = async () => {
 const startEditing = () => {
   editTitle.value = localPost.value.title || '';
   editTags.value = localPost.value.tags ? [...localPost.value.tags] : [];
+  editIntent.value = localPost.value.intent || 'want-read';
   const known = ['xiaohongshu', 'youtube', 'x', 'other'];
   if (known.includes(localPost.value.platform)) {
     editPlatform.value = localPost.value.platform;
@@ -170,11 +178,13 @@ const saveEditing = async () => {
   await postDB.update(localPost.value.id, {
     title: String(editTitle.value),
     tags: [...editTags.value],
-    platform: String(platform)
+    platform: String(platform),
+    intent: editIntent.value
   });
   localPost.value.title = editTitle.value;
   localPost.value.tags = [...editTags.value];
   localPost.value.platform = platform;
+  localPost.value.intent = editIntent.value;
   isEditing.value = false;
   success('已保存修改');
   notifyChanged();
@@ -372,6 +382,21 @@ const syncNotes = async () => {
             <h3 class="detail-section-title">编辑帖子</h3>
             <div class="edit-form">
               <div class="field">
+                <span class="label">使用意图</span>
+                <div class="edit-intent-group" role="radiogroup" aria-label="使用意图">
+                  <button
+                    v-for="opt in INTENT_OPTIONS"
+                    :key="opt.value"
+                    type="button"
+                    class="edit-intent-option"
+                    :class="{ active: editIntent === opt.value }"
+                    @click="editIntent = opt.value"
+                  >
+                    {{ opt.label }}
+                  </button>
+                </div>
+              </div>
+              <div class="field">
                 <label class="label" for="edit-title">标题</label>
                 <input id="edit-title" v-model="editTitle" class="input" />
               </div>
@@ -421,6 +446,31 @@ const syncNotes = async () => {
 .detail-modal { max-width: 640px; }
 .detail-head-left { display: flex; gap: 8px; }
 .detail-body { padding: 0 24px 28px; }
+
+.edit-intent-group {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.edit-intent-option {
+  padding: 10px 8px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--ink-soft);
+  font-family: var(--font-body);
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color var(--duration-fast) var(--ease-out-expo), background var(--duration-fast) var(--ease-out-expo), color var(--duration-fast) var(--ease-out-expo);
+}
+.edit-intent-option:hover { border-color: var(--line-strong); }
+.edit-intent-option:active { transform: scale(0.98); }
+.edit-intent-option.active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-deep);
+}
 
 .detail-thumb {
   width: 100%;

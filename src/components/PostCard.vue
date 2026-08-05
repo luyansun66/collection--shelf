@@ -1,5 +1,4 @@
 <script setup>
-import { PhBookOpen } from '@phosphor-icons/vue';
 import { useUI } from '../composables/useUI';
 import { platformLabel, formatDate } from '../utils/format';
 import { INTENT_LABEL } from '../db';
@@ -30,9 +29,7 @@ const statusClass = {
     <div class="card">
       <div class="card-thumb">
         <img v-if="post.thumbnail" :src="post.thumbnail" :alt="post.title" loading="lazy" />
-        <div v-else class="card-thumb-fallback">
-          <PhBookOpen :size="30" weight="thin" />
-        </div>
+        <div v-else class="card-thumb-fallback"></div>
       </div>
 
       <div class="card-body">
@@ -105,11 +102,7 @@ const statusClass = {
 .card-thumb-fallback {
   width: 100%;
   height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--ink-soft);
-  background: linear-gradient(135deg, var(--surface-soft), var(--bg-soft));
+  background: var(--accent-soft);
 }
 
 .card-body {

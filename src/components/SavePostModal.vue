@@ -1,6 +1,6 @@
 <script setup>
-import { ref, reactive, watch, onMounted } from 'vue';
-import { PhX, PhMagicWand, PhBookmarkSimple, PhWarning, PhCaretDown } from '@phosphor-icons/vue';
+import { ref, reactive, computed, watch, onMounted } from 'vue';
+import { PhX, PhMagicWand, PhBookmarkSimple, PhWarning, PhCaretDown, PhUploadSimple } from '@phosphor-icons/vue';
 import { postDB, settingsDB, POST_INTENT } from '../db';
 import { useToast } from '../composables/useToast';
 import { useUI } from '../composables/useUI';
@@ -24,6 +24,8 @@ const presetTags = ref([]);
 const customTagInput = ref('');
 const duplicate = ref(null);
 const isSubmitting = ref(false);
+const thumbFileInput = ref(null);
+const isUploadedThumb = computed(() => form.thumbnail.startsWith('data:image/'));
 
 const INTENT_OPTIONS = [
   { value: POST_INTENT.WANT_READ, label: '想读', desc: '排队消化' },
@@ -53,10 +55,11 @@ const autoFill = async () => {
   try {
     const u = new URL(url);
     const host = u.hostname.replace(/^www\./, '');
-    if (host.includes('xiaohongshu')) { form.platform = 'xiaohongshu'; form.author = form.author || '小红书'; }
-    else if (host.includes('youtube.com') || host.includes('youtu.be')) { form.platform = 'youtube'; form.author = form.author || 'YouTube'; }
-    else if (host.includes('x.com') || host.includes('twitter.com')) { form.platform = 'x'; form.author = form.author || 'X'; }
-    else { form.platform = 'other'; form.author = form.author || host; }
+    // 作者信息不在 URL 中，无法在纯前端可靠抓取：留空由用户手动填写
+    if (host.includes('xiaohongshu')) { form.platform = 'xiaohongshu'; }
+    else if (host.includes('youtube.com') || host.includes('youtu.be')) { form.platform = 'youtube'; }
+    else if (host.includes('x.com') || host.includes('twitter.com')) { form.platform = 'x'; }
+    else { form.platform = 'other'; }
 
     if (!form.title.trim()) {
       const segments = u.pathname.split('/').filter(Boolean);
@@ -79,6 +82,31 @@ const addCustomTag = () => {
 const removeTag = (tag) => {
   const i = form.tags.indexOf(tag);
   if (i !== -1) form.tags.splice(i, 1);
+};
+
+const onThumbFile = (e) => {
+  const file = e.target.files && e.target.files[0];
+  e.target.value = '';
+  if (!file) return;
+  if (!file.type.startsWith('image/')) {
+    error('请选择图片文件（JPG / PNG / WebP 等）');
+    return;
+  }
+  if (file.size > 5 * 1024 * 1024) {
+    error('图片不能超过 5MB');
+    return;
+  }
+  const reader = new FileReader();
+  reader.onload = () => {
+    form.thumbnail = String(reader.result);
+    success('已使用本地图片');
+  };
+  reader.onerror = () => error('图片读取失败，请重试');
+  reader.readAsDataURL(file);
+};
+
+const clearThumb = () => {
+  form.thumbnail = '';
 };
 
 const submit = async () => {
@@ -195,9 +223,22 @@ onMounted(async () => {
 
           <!-- 缩略图 -->
           <div class="field">
-            <label class="label" for="save-thumb">缩略图 URL</label>
-            <input id="save-thumb" v-model="form.thumbnail" type="url" placeholder="图片链接（可选）" class="input" />
-            <img v-if="form.thumbnail" :src="form.thumbnail" alt="缩略图预览" class="thumb-preview" />
+            <span class="label">缩略图（可选，≤5MB）</span>
+            <div v-if="!isUploadedThumb" class="thumb-row">
+              <input id="save-thumb" v-model="form.thumbnail" type="url" placeholder="图片链接（可选）" class="input" />
+              <button type="button" class="btn btn-ghost btn-sm" @click="thumbFileInput.click()">
+                <PhUploadSimple :size="14" weight="regular" />
+                上传图片
+              </button>
+            </div>
+            <p v-else class="thumb-uploaded">已使用本地上传的图片，可点右上角 × 移除后改用链接</p>
+            <input ref="thumbFileInput" type="file" accept="image/*" class="visually-hidden" @change="onThumbFile" />
+            <div v-if="form.thumbnail" class="thumb-preview-wrap">
+              <img :src="form.thumbnail" alt="缩略图预览" class="thumb-preview" />
+              <button type="button" class="thumb-remove" aria-label="移除缩略图" @click="clearThumb">
+                <PhX :size="14" weight="bold" />
+              </button>
+            </div>
           </div>
 
           <!-- 标签 -->
@@ -327,6 +368,28 @@ onMounted(async () => {
 }
 
 .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.thumb-row { display: flex; gap: 8px; }
+.thumb-row .input { flex: 1; }
+.visually-hidden { display: none; }
+.thumb-uploaded { font-size: 12.5px; color: var(--ink-faint); }
+.thumb-preview-wrap { position: relative; width: fit-content; margin-top: 8px; }
+.thumb-remove {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  width: 26px;
+  height: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--bg);
+  cursor: pointer;
+  transition: transform var(--duration-fast) var(--ease-out-expo), opacity var(--duration-fast) var(--ease-out-expo);
+}
+.thumb-remove:hover { transform: scale(1.08); opacity: 0.85; }
 .thumb-preview {
   width: 96px;
   height: 96px;
