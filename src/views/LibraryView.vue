@@ -165,7 +165,11 @@ onBeforeUnmount(() => {
   pointer-events: none;
 }
 .search-input { padding-left: 38px; }
-.toolbar-select { width: auto; }
+.toolbar-select {
+  width: auto;
+  text-align: center;
+}
+.toolbar-select option { text-align: center; }
 
 .library-grid {
   display: grid;
