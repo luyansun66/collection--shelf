@@ -91,7 +91,7 @@ onBeforeUnmount(() => {
       </div>
       <div class="select-wrap">
         <select v-model="platformFilter" class="select toolbar-select" @change="applyFilters" aria-label="平台筛选">
-          <option value="all">全部平台</option>
+          <option value="all">平台</option>
           <option value="xiaohongshu">小红书</option>
           <option value="youtube">YouTube</option>
           <option value="x">X</option>
