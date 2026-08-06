@@ -146,14 +146,14 @@ onBeforeUnmount(() => {
 }
 .library-title {
   margin: 0 0 8px;
-  font-size: clamp(28px, 4vw, 38px);
+  font-size: 43px;
   font-family: 'FZLanTingHeiS', var(--font-heading);
   font-weight: 700;
   -webkit-text-stroke: 1px currentColor;
   letter-spacing: -0.02em;
   line-height: 1.15;
 }
-.library-sub { margin: 0; color: var(--ink-soft); font-size: 14.5px; }
+.library-sub { margin: 0; color: var(--ink-soft); font-size: 15px; }
 
 .library-toolbar {
   display: flex;
