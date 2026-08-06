@@ -25,8 +25,8 @@ const logoUrl = import.meta.env.BASE_URL + 'favicon.svg';
             >
               <span class="hover-circle" aria-hidden="true"></span>
               <span class="label-stack">
-                <span class="pill-label">今日</span>
-                <span class="pill-label-hover" aria-hidden="true">今日</span>
+                <span class="pill-label">Today</span>
+                <span class="pill-label-hover" aria-hidden="true">Today</span>
               </span>
             </router-link>
           </li>
@@ -39,8 +39,8 @@ const logoUrl = import.meta.env.BASE_URL + 'favicon.svg';
             >
               <span class="hover-circle" aria-hidden="true"></span>
               <span class="label-stack">
-                <span class="pill-label">全部</span>
-                <span class="pill-label-hover" aria-hidden="true">全部</span>
+                <span class="pill-label">Shelf</span>
+                <span class="pill-label-hover" aria-hidden="true">Shelf</span>
               </span>
             </router-link>
           </li>
@@ -48,8 +48,8 @@ const logoUrl = import.meta.env.BASE_URL + 'favicon.svg';
             <button type="button" class="pill" @click="ui.openSettings">
               <span class="hover-circle" aria-hidden="true"></span>
               <span class="label-stack">
-                <span class="pill-label">设置</span>
-                <span class="pill-label-hover" aria-hidden="true">设置</span>
+                <span class="pill-label">Settings</span>
+                <span class="pill-label-hover" aria-hidden="true">Settings</span>
               </span>
             </button>
           </li>
