@@ -54,8 +54,8 @@ onBeforeUnmount(() => {
 <template>
   <div class="library-page">
     <header class="library-head" v-reveal>
-      <h1 class="library-title">全部收藏</h1>
-      <p class="library-sub">让收藏沉淀为理解</p>
+      <h1 class="library-title">All Collections</h1>
+      <p class="library-sub">Where saving becomes understanding.</p>
     </header>
 
     <div class="library-toolbar" v-reveal>
