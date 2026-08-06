@@ -102,7 +102,7 @@ const statusClass = {
 .card-thumb-fallback {
   width: 100%;
   height: 100%;
-  background: var(--accent-soft);
+  background: var(--surface-soft);
 }
 
 .card-body {

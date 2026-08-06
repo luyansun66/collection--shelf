@@ -305,12 +305,13 @@ onMounted(async () => {
 .intent-option:hover { border-color: var(--line-strong); }
 .intent-option:active { transform: scale(0.98); }
 .intent-option.active {
-  border-color: var(--accent);
-  background: var(--accent-soft);
+  border-color: var(--btn);
+  background: var(--btn);
 }
 .intent-label { font-size: 14px; font-weight: 700; color: var(--ink); }
-.intent-option.active .intent-label { color: var(--accent-deep); }
+.intent-option.active .intent-label { color: var(--btn-contrast); }
 .intent-desc { font-size: 11.5px; color: var(--ink-faint); }
+.intent-option.active .intent-desc { color: color-mix(in srgb, var(--btn-contrast) 72%, transparent); }
 
 .url-group {
   display: flex;

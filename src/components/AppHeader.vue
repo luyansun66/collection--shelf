@@ -1,18 +1,18 @@
 <script setup>
 import { ref } from 'vue';
-import { PhPlus, PhGearSix, PhList, PhX } from '@phosphor-icons/vue';
+import { PhList, PhX } from '@phosphor-icons/vue';
 import { useUI } from '../composables/useUI';
 
 const ui = useUI();
 const menuOpen = ref(false);
+const logoUrl = import.meta.env.BASE_URL + 'favicon.svg';
 </script>
 
 <template>
   <header class="app-header">
     <div class="nav-island">
-      <router-link to="/" class="brand" @click="menuOpen = false">
-        <span class="brand-mark" aria-hidden="true">识</span>
-        <span class="brand-name">知识流</span>
+      <router-link to="/" class="brand" @click="menuOpen = false" aria-label="今日">
+        <img :src="logoUrl" alt="知识流" class="brand-mark" />
       </router-link>
 
       <nav class="nav-links" aria-label="主导航">
@@ -46,16 +46,18 @@ const menuOpen = ref(false);
           </router-link>
           <span v-if="$route.path === '/library'" class="pill-active-dot" aria-hidden="true"></span>
         </div>
+        <div class="pill-item">
+          <button type="button" class="pill" @click="ui.openSettings">
+            <span class="hover-circle" aria-hidden="true"></span>
+            <span class="label-stack">
+              <span class="pill-label">设置</span>
+              <span class="pill-label-hover" aria-hidden="true">设置</span>
+            </span>
+          </button>
+        </div>
       </nav>
 
       <div class="nav-actions">
-        <button class="nav-add" @click="ui.openSave">
-          <PhPlus :size="15" weight="bold" />
-          添加帖子
-        </button>
-        <button class="icon-btn" aria-label="设置" title="设置" @click="ui.openSettings">
-          <PhGearSix :size="17" weight="bold" />
-        </button>
         <button class="icon-btn hamburger" aria-label="菜单" @click="menuOpen = !menuOpen">
           <PhList v-if="!menuOpen" :size="20" weight="bold" />
           <PhX v-else :size="20" weight="bold" />
@@ -69,10 +71,7 @@ const menuOpen = ref(false);
         <nav class="menu-links" aria-label="移动端导航">
           <router-link to="/" class="menu-link" @click="menuOpen = false">今日</router-link>
           <router-link to="/library" class="menu-link" @click="menuOpen = false">全部内容</router-link>
-          <button class="btn btn-primary btn-lg menu-add" @click="menuOpen = false; ui.openSave()">
-            <PhPlus :size="18" weight="bold" />
-            添加帖子
-          </button>
+          <button type="button" class="menu-link" @click="menuOpen = false; ui.openSettings()">设置</button>
         </nav>
       </div>
     </Transition>
@@ -93,14 +92,11 @@ const menuOpen = ref(false);
   margin: 0 auto;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  height: 54px;
-  padding: 5px 6px;
+  gap: 6px;
+  height: 48px;
+  padding: 3px 4px;
   border-radius: var(--radius-pill);
-  background: color-mix(in srgb, var(--surface) 88%, transparent);
-  backdrop-filter: blur(20px) saturate(160%);
-  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  background: var(--surface);
   border: 1px solid var(--line);
   box-shadow: var(--shadow-card);
   animation: nav-in 0.6s var(--ease-out-expo) both;
@@ -110,25 +106,20 @@ const menuOpen = ref(false);
   to { opacity: 1; transform: none; }
 }
 
-.brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); }
+.brand { display: inline-flex; align-items: center; text-decoration: none; }
 .brand-mark {
-  width: 36px;
-  height: 36px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+  width: 42px;
+  height: 42px;
+  padding: 8px;
   border-radius: 50%;
-  background: var(--ink);
-  color: var(--bg);
-  font-family: var(--font-heading);
-  font-size: 15px;
-  font-weight: 700;
+  background: var(--btn);
+  display: block;
+  object-fit: contain;
   transition: transform 0.5s var(--ease-out-expo);
 }
 .brand:hover .brand-mark { transform: rotate(360deg); }
-.brand-name { font-family: var(--font-heading); font-size: 17px; font-weight: 700; letter-spacing: -0.02em; }
 
-.nav-links { display: none; align-items: center; height: 100%; gap: 4px; }
+.nav-links { display: none; align-items: center; height: 100%; gap: 3px; }
 .pill-item {
   position: relative;
   display: flex;
@@ -142,10 +133,12 @@ const menuOpen = ref(false);
   justify-content: center;
   height: 36px;
   padding: 0 18px;
+  border: none;
   border-radius: var(--radius-pill);
-  background: var(--ink);
-  color: var(--bg);
-  font-size: 14px;
+  background: var(--btn);
+  color: var(--btn-contrast);
+  font-family: var(--font-body);
+  font-size: 15px;
   font-weight: 600;
   line-height: 1;
   text-decoration: none;
@@ -162,7 +155,7 @@ const menuOpen = ref(false);
   width: 130px;
   height: 130px;
   border-radius: 50%;
-  background: var(--accent);
+  background: var(--bg);
   transform: translateX(-50%) scale(0);
   transform-origin: 50% 100%;
   transition: transform 0.45s var(--ease-out-expo);
@@ -177,7 +170,7 @@ const menuOpen = ref(false);
   position: absolute;
   left: 0;
   top: 0;
-  color: var(--bg);
+  color: var(--ink);
   transform: translateY(120%);
 }
 .pill:hover .pill-label { transform: translateY(-120%); }
@@ -187,46 +180,27 @@ const menuOpen = ref(false);
   bottom: 1px;
   left: 50%;
   transform: translateX(-50%);
-  width: 10px;
+  width: 12px;
   height: 3px;
   border-radius: 999px;
-  background: var(--accent);
+  background: var(--btn);
 }
 
-.nav-actions { display: flex; align-items: center; gap: 8px; }
-.nav-add {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  height: 38px;
-  padding: 0 16px;
-  border: none;
-  border-radius: var(--radius-pill);
-  background: var(--accent);
-  color: var(--bg);
-  font-family: var(--font-body);
-  font-size: 13.5px;
-  font-weight: 700;
-  white-space: nowrap;
-  cursor: pointer;
-  transition: transform var(--duration-fast) var(--ease-out-expo), box-shadow var(--duration-base) var(--ease-out-expo);
-}
-.nav-add:hover { box-shadow: 0 6px 18px color-mix(in srgb, var(--accent) 35%, transparent); }
-.nav-add:active { transform: scale(0.97); }
+.nav-actions { display: flex; align-items: center; gap: 6px; margin-left: auto; }
 .icon-btn {
-  width: 38px;
-  height: 38px;
+  width: 42px;
+  height: 42px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   border: none;
   border-radius: 50%;
-  background: var(--ink);
-  color: var(--bg);
+  background: var(--btn);
+  color: var(--btn-contrast);
   cursor: pointer;
   transition: background var(--duration-fast) var(--ease-out-expo), color var(--duration-fast) var(--ease-out-expo), transform var(--duration-fast) var(--ease-out-expo);
 }
-.icon-btn:hover { background: var(--accent); color: var(--bg); }
+.icon-btn:hover { background: var(--btn-hover); }
 .icon-btn:active { transform: scale(0.94); }
 .hamburger { display: inline-flex; }
 
@@ -255,13 +229,16 @@ const menuOpen = ref(false);
   font-weight: 700;
   color: var(--ink);
   text-decoration: none;
+  background: none;
+  border: none;
+  cursor: pointer;
   opacity: 0;
   transform: translateY(16px);
   animation: menu-item-in 0.45s var(--ease-out-expo) forwards;
 }
 .menu-link:nth-child(1) { animation-delay: 80ms; }
 .menu-link:nth-child(2) { animation-delay: 140ms; }
-.menu-add { margin-top: 14px; opacity: 0; animation: menu-item-in 0.45s var(--ease-out-expo) 200ms forwards; }
+.menu-link:nth-child(3) { animation-delay: 200ms; }
 @keyframes menu-item-in {
   to { opacity: 1; transform: translateY(0); }
 }

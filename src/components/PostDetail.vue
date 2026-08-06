@@ -467,9 +467,9 @@ const syncNotes = async () => {
 .edit-intent-option:hover { border-color: var(--line-strong); }
 .edit-intent-option:active { transform: scale(0.98); }
 .edit-intent-option.active {
-  border-color: var(--accent);
-  background: var(--accent-soft);
-  color: var(--accent-deep);
+  border-color: var(--btn);
+  background: var(--btn);
+  color: var(--btn-contrast);
 }
 
 .detail-thumb {

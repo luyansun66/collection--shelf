@@ -1,7 +1,6 @@
 /* ============================================================
    知识流 Knowledge Flow · 设计系统
-   设计方向：Forest（深森林墨绿 + 冷感骨白 + 单一绿松石强调）
-   规范来源：design-taste-frontend + high-end-visual-design
+   设计方向：黑白极简（纯白背景 #F5F5F5 + 全局黑色按钮 #121212）
    形状规则：按钮全圆角 pill / 卡片 18px / 输入框 12px / 弹窗 24px
    ============================================================ */
 
@@ -16,16 +15,21 @@
   --font-body: ui-sans-serif, -apple-system, "SF Pro Text", "PingFang SC",
     "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
 
-  /* 浅色：冷感骨白 + 森林墨绿 */
-  --bg: #F4F6F3;
-  --bg-soft: #ECEFEB;
+  /* 浅色：纯白背景 + 黑色按钮 */
+  --bg: #F5F5F5;
+  --bg-soft: #EFEFEF;
   --surface: #FFFFFF;
-  --surface-soft: #EDF1ED;
-  --ink: #13221B;
-  --ink-soft: #54645A;
-  --ink-faint: #7C8A80;
-  --line: #DEE5DF;
-  --line-strong: #C7D2C9;
+  --surface-soft: #F1F1F1;
+  --ink: #121212;
+  --ink-soft: #5F5F5F;
+  --ink-faint: #8B8B8B;
+  --line: #E5E5E5;
+  --line-strong: #CFCFCF;
+
+  /* 按钮：全局黑色 */
+  --btn: #121212;
+  --btn-contrast: #FFFFFF;
+  --btn-hover: #2E2E2E;
 
   /* 单一强调色：森林绿 */
   --accent: #2E7D5B;
@@ -66,15 +70,20 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #0E1511;
-    --bg-soft: #131C16;
-    --surface: #18221B;
-    --surface-soft: #1E2A22;
-    --ink: #E7EDE7;
-    --ink-soft: #A6B3A9;
-    --ink-faint: #6D7C71;
-    --line: #27362B;
-    --line-strong: #35473A;
+    --bg: #111111;
+    --bg-soft: #1A1A1A;
+    --surface: #1B1B1B;
+    --surface-soft: #242424;
+    --ink: #F5F5F5;
+    --ink-soft: #B3B3B3;
+    --ink-faint: #7C7C7C;
+    --line: #2E2E2E;
+    --line-strong: #3E3E3E;
+
+    /* 按钮：深色模式反色，保持对比度 */
+    --btn: #F5F5F5;
+    --btn-contrast: #121212;
+    --btn-hover: #E0E0E0;
 
     --accent: #4FA67E;
     --accent-deep: #7BCBA4;
@@ -172,31 +181,31 @@
 .btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
 .btn-primary {
-  background: var(--accent);
-  color: var(--accent-contrast);
+  background: var(--btn);
+  color: var(--btn-contrast);
   box-shadow: var(--shadow-card);
 }
-.btn-primary:hover { background: var(--accent-strong); box-shadow: var(--shadow-lift); }
+.btn-primary:hover { background: var(--btn-hover); box-shadow: var(--shadow-lift); }
 
 .btn-ink {
-  background: var(--ink);
-  color: var(--bg);
+  background: var(--btn);
+  color: var(--btn-contrast);
 }
-.btn-ink:hover { background: var(--accent-deep); color: var(--bg); box-shadow: var(--shadow-lift); }
+.btn-ink:hover { background: var(--btn-hover); color: var(--btn-contrast); box-shadow: var(--shadow-lift); }
 
 .btn-ghost {
   background: var(--surface);
   color: var(--ink-soft);
   border: 1px solid var(--line);
 }
-.btn-ghost:hover { border-color: var(--line-strong); color: var(--ink); background: var(--surface-soft); }
+.btn-ghost:hover { border-color: var(--ink); color: var(--bg); background: var(--ink); }
 
 .btn-danger {
   background: var(--surface);
-  color: var(--danger);
-  border: 1px solid var(--danger-soft);
+  color: var(--ink);
+  border: 1px solid var(--line-strong);
 }
-.btn-danger:hover { background: var(--danger-soft); }
+.btn-danger:hover { background: var(--ink); color: var(--bg); border-color: var(--ink); }
 
 .btn-sm { padding: 9px 16px; font-size: 13px; }
 
