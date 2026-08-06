@@ -86,8 +86,8 @@ const ui = useUI();
   left: 0;
   top: 0;
   color: #fff;
-  transform: translateY(120%);
+  transform: translateY(200%);
 }
-.float-add:hover .pill-label { transform: translateY(-120%); }
+.float-add:hover .pill-label { transform: translateY(-200%); }
 .float-add:hover .pill-label-hover { transform: translateY(0); }
 </style>

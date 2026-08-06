@@ -29,7 +29,6 @@ const logoUrl = import.meta.env.BASE_URL + 'favicon.svg';
                 <span class="pill-label-hover" aria-hidden="true">今日</span>
               </span>
             </router-link>
-            <span v-if="$route.path === '/'" class="pill-active-dot" aria-hidden="true"></span>
           </li>
           <li class="pill-item">
             <router-link
@@ -44,7 +43,6 @@ const logoUrl = import.meta.env.BASE_URL + 'favicon.svg';
                 <span class="pill-label-hover" aria-hidden="true">全部</span>
               </span>
             </router-link>
-            <span v-if="$route.path === '/library'" class="pill-active-dot" aria-hidden="true"></span>
           </li>
           <li class="pill-item">
             <button type="button" class="pill" @click="ui.openSettings">
@@ -191,20 +189,10 @@ const logoUrl = import.meta.env.BASE_URL + 'favicon.svg';
   left: 0;
   top: 0;
   color: #fff;
-  transform: translateY(120%);
+  transform: translateY(200%);
 }
-.pill:hover .pill-label { transform: translateY(-120%); }
+.pill:hover .pill-label { transform: translateY(-200%); }
 .pill:hover .pill-label-hover { transform: translateY(0); }
-.pill-active-dot {
-  position: absolute;
-  bottom: -6px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 12px;
-  height: 12px;
-  border-radius: 999px;
-  background: #121212;
-}
 
 .mobile-menu-button {
   width: 42px;
