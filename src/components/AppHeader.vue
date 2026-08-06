@@ -88,7 +88,7 @@ const logoUrl = import.meta.env.BASE_URL + 'favicon.svg';
 }
 .nav-island {
   pointer-events: auto;
-  max-width: 1080px;
+  width: max-content;
   margin: 0 auto;
   display: flex;
   align-items: center;
@@ -138,8 +138,9 @@ const logoUrl = import.meta.env.BASE_URL + 'favicon.svg';
   background: var(--btn);
   color: var(--btn-contrast);
   font-family: var(--font-body);
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 600;
+  letter-spacing: 0.2px;
   line-height: 1;
   text-decoration: none;
   white-space: nowrap;
