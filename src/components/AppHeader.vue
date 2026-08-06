@@ -85,7 +85,7 @@ const logoUrl = import.meta.env.BASE_URL + 'favicon.svg';
   position: sticky;
   top: 0;
   z-index: var(--z-nav);
-  padding: 14px 16px 0;
+  padding: 25px 16px 0;
   pointer-events: none;
 }
 .pill-nav {
