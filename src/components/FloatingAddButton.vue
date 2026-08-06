@@ -24,7 +24,7 @@ const ui = useUI();
 <style scoped>
 .float-add {
   position: fixed;
-  bottom: 32px;
+  bottom: 56px;
   left: 50%;
   transform: translateX(-50%);
   z-index: calc(var(--z-nav) + 1);
@@ -35,11 +35,12 @@ const ui = useUI();
   padding: 0 24px;
   border: none;
   border-radius: var(--radius-pill);
-  background: var(--btn);
-  color: var(--btn-contrast);
+  background: #F5F5F5;
+  color: #000;
   font-family: var(--font-body);
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 600;
+  letter-spacing: 0.2px;
   line-height: 1;
   white-space: nowrap;
   overflow: hidden;
@@ -56,7 +57,7 @@ const ui = useUI();
   width: 150px;
   height: 150px;
   border-radius: 50%;
-  background: var(--bg);
+  background: #121212;
   transform: translateX(-50%) scale(0);
   transform-origin: 50% 100%;
   transition: transform 0.45s var(--ease-out-expo);
@@ -84,7 +85,7 @@ const ui = useUI();
   position: absolute;
   left: 0;
   top: 0;
-  color: var(--ink);
+  color: #fff;
   transform: translateY(120%);
 }
 .float-add:hover .pill-label { transform: translateY(-120%); }

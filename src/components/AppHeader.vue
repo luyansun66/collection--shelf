@@ -1,6 +1,5 @@
 <script setup>
 import { ref } from 'vue';
-import { PhList, PhX } from '@phosphor-icons/vue';
 import { useUI } from '../composables/useUI';
 
 const ui = useUI();
@@ -10,60 +9,65 @@ const logoUrl = import.meta.env.BASE_URL + 'favicon.svg';
 
 <template>
   <header class="app-header">
-    <div class="nav-island">
-      <router-link to="/" class="brand" @click="menuOpen = false" aria-label="今日">
-        <img :src="logoUrl" alt="知识流" class="brand-mark" />
+    <nav class="pill-nav" aria-label="主导航">
+      <router-link to="/" class="pill-logo" @click="menuOpen = false" aria-label="今日">
+        <img :src="logoUrl" alt="知识流" />
       </router-link>
 
-      <nav class="nav-links" aria-label="主导航">
-        <div class="pill-item">
-          <router-link
-            to="/"
-            class="pill"
-            :class="{ 'is-active': $route.path === '/' }"
-            :aria-current="$route.path === '/' ? 'page' : undefined"
-          >
-            <span class="hover-circle" aria-hidden="true"></span>
-            <span class="label-stack">
-              <span class="pill-label">今日</span>
-              <span class="pill-label-hover" aria-hidden="true">今日</span>
-            </span>
-          </router-link>
-          <span v-if="$route.path === '/'" class="pill-active-dot" aria-hidden="true"></span>
-        </div>
-        <div class="pill-item">
-          <router-link
-            to="/library"
-            class="pill"
-            :class="{ 'is-active': $route.path === '/library' }"
-            :aria-current="$route.path === '/library' ? 'page' : undefined"
-          >
-            <span class="hover-circle" aria-hidden="true"></span>
-            <span class="label-stack">
-              <span class="pill-label">全部</span>
-              <span class="pill-label-hover" aria-hidden="true">全部</span>
-            </span>
-          </router-link>
-          <span v-if="$route.path === '/library'" class="pill-active-dot" aria-hidden="true"></span>
-        </div>
-        <div class="pill-item">
-          <button type="button" class="pill" @click="ui.openSettings">
-            <span class="hover-circle" aria-hidden="true"></span>
-            <span class="label-stack">
-              <span class="pill-label">设置</span>
-              <span class="pill-label-hover" aria-hidden="true">设置</span>
-            </span>
-          </button>
-        </div>
-      </nav>
-
-      <div class="nav-actions">
-        <button class="icon-btn hamburger" aria-label="菜单" @click="menuOpen = !menuOpen">
-          <PhList v-if="!menuOpen" :size="20" weight="bold" />
-          <PhX v-else :size="20" weight="bold" />
-        </button>
+      <div class="pill-nav-items desktop-only">
+        <ul class="pill-list">
+          <li class="pill-item">
+            <router-link
+              to="/"
+              class="pill"
+              :class="{ 'is-active': $route.path === '/' }"
+              :aria-current="$route.path === '/' ? 'page' : undefined"
+            >
+              <span class="hover-circle" aria-hidden="true"></span>
+              <span class="label-stack">
+                <span class="pill-label">今日</span>
+                <span class="pill-label-hover" aria-hidden="true">今日</span>
+              </span>
+            </router-link>
+            <span v-if="$route.path === '/'" class="pill-active-dot" aria-hidden="true"></span>
+          </li>
+          <li class="pill-item">
+            <router-link
+              to="/library"
+              class="pill"
+              :class="{ 'is-active': $route.path === '/library' }"
+              :aria-current="$route.path === '/library' ? 'page' : undefined"
+            >
+              <span class="hover-circle" aria-hidden="true"></span>
+              <span class="label-stack">
+                <span class="pill-label">全部</span>
+                <span class="pill-label-hover" aria-hidden="true">全部</span>
+              </span>
+            </router-link>
+            <span v-if="$route.path === '/library'" class="pill-active-dot" aria-hidden="true"></span>
+          </li>
+          <li class="pill-item">
+            <button type="button" class="pill" @click="ui.openSettings">
+              <span class="hover-circle" aria-hidden="true"></span>
+              <span class="label-stack">
+                <span class="pill-label">设置</span>
+                <span class="pill-label-hover" aria-hidden="true">设置</span>
+              </span>
+            </button>
+          </li>
+        </ul>
       </div>
-    </div>
+
+      <button
+        class="mobile-menu-button mobile-only"
+        aria-label="菜单"
+        :class="{ open: menuOpen }"
+        @click="menuOpen = !menuOpen"
+      >
+        <span class="hamburger-line"></span>
+        <span class="hamburger-line"></span>
+      </button>
+    </nav>
 
     <!-- 移动端全屏菜单 -->
     <Transition name="menu">
@@ -86,19 +90,12 @@ const logoUrl = import.meta.env.BASE_URL + 'favicon.svg';
   padding: 14px 16px 0;
   pointer-events: none;
 }
-.nav-island {
+.pill-nav {
   pointer-events: auto;
   width: max-content;
   margin: 0 auto;
   display: flex;
   align-items: center;
-  gap: 6px;
-  height: 48px;
-  padding: 3px 4px;
-  border-radius: var(--radius-pill);
-  background: var(--surface);
-  border: 1px solid var(--line);
-  box-shadow: var(--shadow-card);
   animation: nav-in 0.6s var(--ease-out-expo) both;
 }
 @keyframes nav-in {
@@ -106,24 +103,46 @@ const logoUrl = import.meta.env.BASE_URL + 'favicon.svg';
   to { opacity: 1; transform: none; }
 }
 
-.brand { display: inline-flex; align-items: center; text-decoration: none; }
-.brand-mark {
+.pill-logo {
   width: 42px;
   height: 42px;
-  padding: 8px;
   border-radius: 50%;
-  background: var(--btn);
-  display: block;
-  object-fit: contain;
+  background: #121212;
+  padding: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
   transition: transform 0.5s var(--ease-out-expo);
 }
-.brand:hover .brand-mark { transform: rotate(360deg); }
+.pill-logo:hover { transform: rotate(360deg); }
+.pill-logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
 
-.nav-links { display: none; align-items: center; height: 100%; gap: 3px; }
-.pill-item {
+.pill-nav-items {
   position: relative;
   display: flex;
   align-items: center;
+  height: 42px;
+  background: #121212;
+  border-radius: 9999px;
+}
+.pill-list {
+  list-style: none;
+  display: flex;
+  align-items: stretch;
+  gap: 3px;
+  margin: 0;
+  padding: 3px;
+  height: 100%;
+}
+.pill-item {
+  position: relative;
+  display: flex;
   height: 100%;
 }
 .pill {
@@ -131,12 +150,12 @@ const logoUrl = import.meta.env.BASE_URL + 'favicon.svg';
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  height: 36px;
+  height: 100%;
   padding: 0 18px;
   border: none;
-  border-radius: var(--radius-pill);
-  background: var(--btn);
-  color: var(--btn-contrast);
+  background: #F5F5F5;
+  color: #000;
+  border-radius: 9999px;
   font-family: var(--font-body);
   font-size: 16px;
   font-weight: 600;
@@ -156,7 +175,7 @@ const logoUrl = import.meta.env.BASE_URL + 'favicon.svg';
   width: 130px;
   height: 130px;
   border-radius: 50%;
-  background: var(--bg);
+  background: #121212;
   transform: translateX(-50%) scale(0);
   transform-origin: 50% 100%;
   transition: transform 0.45s var(--ease-out-expo);
@@ -171,43 +190,51 @@ const logoUrl = import.meta.env.BASE_URL + 'favicon.svg';
   position: absolute;
   left: 0;
   top: 0;
-  color: var(--ink);
+  color: #fff;
   transform: translateY(120%);
 }
 .pill:hover .pill-label { transform: translateY(-120%); }
 .pill:hover .pill-label-hover { transform: translateY(0); }
 .pill-active-dot {
   position: absolute;
-  bottom: 1px;
+  bottom: -6px;
   left: 50%;
   transform: translateX(-50%);
   width: 12px;
-  height: 3px;
+  height: 12px;
   border-radius: 999px;
-  background: var(--btn);
+  background: #121212;
 }
 
-.nav-actions { display: flex; align-items: center; gap: 6px; margin-left: auto; }
-.icon-btn {
+.mobile-menu-button {
   width: 42px;
   height: 42px;
-  display: inline-flex;
+  border-radius: 50%;
+  background: #121212;
+  border: none;
+  display: none;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  border: none;
-  border-radius: 50%;
-  background: var(--btn);
-  color: var(--btn-contrast);
+  gap: 4px;
   cursor: pointer;
-  transition: background var(--duration-fast) var(--ease-out-expo), color var(--duration-fast) var(--ease-out-expo), transform var(--duration-fast) var(--ease-out-expo);
+  padding: 0;
+  position: relative;
 }
-.icon-btn:hover { background: var(--btn-hover); }
-.icon-btn:active { transform: scale(0.94); }
-.hamburger { display: inline-flex; }
+.hamburger-line {
+  width: 16px;
+  height: 2px;
+  background: #F5F5F5;
+  border-radius: 1px;
+  transition: transform 0.3s var(--ease-out-expo);
+  transform-origin: center;
+}
+.mobile-menu-button.open .hamburger-line:nth-child(1) { transform: rotate(45deg) translateY(3px); }
+.mobile-menu-button.open .hamburger-line:nth-child(2) { transform: rotate(-45deg) translateY(-3px); }
 
-@media (min-width: 768px) {
-  .nav-links { display: flex; }
-  .hamburger { display: none; }
+@media (max-width: 767px) {
+  .desktop-only { display: none; }
+  .mobile-only { display: flex; }
 }
 
 /* 移动端全屏菜单 */
