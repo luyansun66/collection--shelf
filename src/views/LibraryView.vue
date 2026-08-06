@@ -148,7 +148,8 @@ onBeforeUnmount(() => {
   margin: 0 0 8px;
   font-size: clamp(28px, 4vw, 38px);
   font-family: 'FZLanTingHeiS', var(--font-heading);
-  font-weight: 400;
+  font-weight: 700;
+  -webkit-text-stroke: 1px currentColor;
   letter-spacing: -0.02em;
   line-height: 1.15;
 }
