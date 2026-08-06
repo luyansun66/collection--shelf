@@ -147,8 +147,8 @@ onBeforeUnmount(() => {
 .library-title {
   margin: 0 0 8px;
   font-size: clamp(28px, 4vw, 38px);
-  font-family: 'MingLan', var(--font-heading);
-  font-weight: 600;
+  font-family: 'FZLanTingHeiS', var(--font-heading);
+  font-weight: 400;
   letter-spacing: -0.02em;
   line-height: 1.15;
 }

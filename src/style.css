@@ -8,10 +8,10 @@
 @tailwind components;
 @tailwind utilities;
 
-/* 标题字体：MingLan（本地子集化 WOFF2，来源 MINGLAN.TTC） */
+/* 标题字体：方正兰亭超细黑简体 FZLanTingHeiS（本地子集化 WOFF2） */
 @font-face {
-  font-family: 'MingLan';
-  src: url('/fonts/MINGLAN.woff2') format('woff2');
+  font-family: 'FZLanTingHeiS';
+  src: url('/fonts/FZLanTingHeiS.woff2') format('woff2');
   font-weight: 400 800;
   font-display: swap;
 }
