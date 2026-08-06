@@ -54,8 +54,8 @@ onBeforeUnmount(() => {
 <template>
   <div class="library-page">
     <header class="library-head" v-reveal>
-      <h1 class="library-title">全部内容</h1>
-      <p class="library-sub">你的收藏，都在这里。</p>
+      <h1 class="library-title">全部收藏</h1>
+      <p class="library-sub">让收藏沉淀为理解</p>
     </header>
 
     <div class="library-toolbar" v-reveal>
@@ -140,12 +140,17 @@ onBeforeUnmount(() => {
   margin: 0 auto;
   padding: 48px 20px 96px;
 }
-.library-head { margin-bottom: 32px; }
+.library-head {
+  margin-bottom: 32px;
+  text-align: center;
+}
 .library-title {
   margin: 0 0 8px;
   font-size: clamp(28px, 4vw, 38px);
-  font-weight: 800;
-  letter-spacing: -0.03em;
+  font-family: 'MingLan', var(--font-heading);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
 }
 .library-sub { margin: 0; color: var(--ink-soft); font-size: 14.5px; }
 
