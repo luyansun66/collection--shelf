@@ -152,7 +152,7 @@ onBeforeUnmount(() => {
   display: flex;
   align-items: center;
   gap: 12px;
-  margin: 60px auto 0;
+  margin: 35px auto 0;
   padding: 12px 18px;
   border-radius: var(--radius-pill);
   background: var(--surface);
