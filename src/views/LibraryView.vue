@@ -138,10 +138,10 @@ onBeforeUnmount(() => {
 .library-page {
   max-width: 1200px;
   margin: 0 auto;
-  padding: 60px 20px 96px;
+  padding: 72px 20px 96px;
 }
 .library-head {
-  margin-bottom: 45px;
+  margin-bottom: 60px;
   text-align: center;
 }
 .library-title {
@@ -164,7 +164,7 @@ onBeforeUnmount(() => {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
-  margin-bottom: 28px;
+  margin-bottom: 35px;
 }
 .search-box { position: relative; flex: 1; min-width: 220px; }
 .search-icon {
