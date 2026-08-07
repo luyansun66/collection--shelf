@@ -46,7 +46,7 @@ onBeforeUnmount(() => {
   <div class="today-page">
     <!-- 顶部：今天读什么 -->
     <section class="today-hero" v-reveal>
-      <h1 class="today-title">Today's Queue</h1>
+      <h1 class="today-title">Read Today</h1>
       <p class="today-sub">Where saving becomes understanding.</p>
       <div class="today-progress" v-if="!loading">
         <span>本周消化 <strong>{{ stats.weeklyDigested }}</strong> 篇</span>
