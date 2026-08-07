@@ -231,6 +231,9 @@ onBeforeUnmount(() => {
 }
 .today-skeleton { height: 128px; }
 
+/* 空状态：与数据栏间距 60px（去掉全局 96px 上内边距，内容整体上移） */
+.today-page .empty-state { padding-top: 0; }
+
 @media (max-width: 640px) {
   .today-page { padding: 36px 16px 80px; }
   .today-progress { width: 100%; justify-content: space-between; }
