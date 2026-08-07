@@ -46,13 +46,8 @@ onBeforeUnmount(() => {
   <div class="today-page">
     <!-- 顶部：今天读什么 -->
     <section class="today-hero" v-reveal>
-      <h1 class="today-title">今天读什么</h1>
-      <p class="today-sub" v-if="!loading && queueTotal > 0">
-        队列里还有 {{ queueTotal }} 篇，先把欠账清掉。
-      </p>
-      <p class="today-sub" v-else-if="!loading">
-        收藏的内容，会被真正读到。
-      </p>
+      <h1 class="today-title">Today's Queue</h1>
+      <p class="today-sub">Where saving becomes understanding.</p>
       <div class="today-progress" v-if="!loading">
         <span>本周消化 <strong>{{ stats.weeklyDigested }}</strong> 篇</span>
         <span class="dot" aria-hidden="true"></span>
@@ -131,24 +126,27 @@ onBeforeUnmount(() => {
 .today-page {
   max-width: 760px;
   margin: 0 auto;
-  padding: 48px 20px 96px;
+  padding: 72px 20px 96px;
 }
 
 .today-hero {
-  margin-bottom: 44px;
+  margin-bottom: 60px;
+  text-align: center;
 }
 .today-title {
-  margin: 0 0 10px;
-  font-size: clamp(30px, 5vw, 42px);
-  font-weight: 800;
-  letter-spacing: -0.03em;
-  line-height: 1.1;
+  margin: 0 0 8px;
+  font-size: 43px;
+  font-family: 'Space Grotesk', var(--font-heading);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
 }
 .today-sub {
   margin: 0;
+  font-family: 'Space Grotesk', var(--font-body);
+  font-weight: 400;
   font-size: 15px;
   color: var(--ink-soft);
-  max-width: 46ch;
 }
 .today-progress {
   display: flex;
