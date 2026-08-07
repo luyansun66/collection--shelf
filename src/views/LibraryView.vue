@@ -185,26 +185,26 @@ onBeforeUnmount(() => {
 /* 玻璃质感：搜索框 + 筛选下拉 */
 .search-input,
 .toolbar-select {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.5));
-  border: 1px solid rgba(255, 255, 255, 0.85);
+  background: linear-gradient(180deg, rgba(237, 230, 255, 0.65), rgba(255, 255, 255, 0.85) 55%, rgba(225, 239, 255, 0.6));
+  border: 1px solid rgba(134, 59, 255, 0.22);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.9),
-    inset 0 2px 4px -2px rgba(255, 255, 255, 0.7),
-    0 0 0 1px rgba(18, 18, 18, 0.04),
-    0 2px 6px rgba(18, 18, 18, 0.06),
-    0 10px 28px rgba(18, 18, 18, 0.10);
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    inset 0 2px 4px -2px rgba(255, 255, 255, 0.85),
+    0 0 0 1px rgba(18, 18, 18, 0.05),
+    0 2px 8px rgba(18, 18, 18, 0.06),
+    0 10px 30px rgba(18, 18, 18, 0.09);
   -webkit-backdrop-filter: blur(10px) saturate(160%);
   backdrop-filter: blur(10px) saturate(160%);
 }
 .search-input:focus,
 .toolbar-select:focus {
-  border-color: rgba(134, 59, 255, 0.65);
+  border-color: rgba(134, 59, 255, 0.5);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.9),
-    inset 0 2px 4px -2px rgba(255, 255, 255, 0.7),
-    0 0 0 3px rgba(134, 59, 255, 0.18),
-    0 2px 6px rgba(18, 18, 18, 0.06),
-    0 10px 28px rgba(18, 18, 18, 0.10);
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    inset 0 2px 4px -2px rgba(255, 255, 255, 0.85),
+    0 0 0 3px rgba(134, 59, 255, 0.2),
+    0 2px 8px rgba(18, 18, 18, 0.06),
+    0 10px 30px rgba(18, 18, 18, 0.09);
 }
 
 @media (prefers-color-scheme: dark) {
