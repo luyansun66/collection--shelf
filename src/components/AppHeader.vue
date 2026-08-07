@@ -202,9 +202,9 @@ const logoUrl = import.meta.env.BASE_URL + 'favicon.svg';
 .hover-circle {
   position: absolute;
   left: 50%;
-  bottom: -38%;
-  width: 130px;
-  height: 130px;
+  bottom: -40px;
+  width: 170px;
+  height: 170px;
   border-radius: 50%;
   background: #121212;
   transform: translateX(-50%) scale(0);
