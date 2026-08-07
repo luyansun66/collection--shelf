@@ -185,8 +185,8 @@ onBeforeUnmount(() => {
 /* 玻璃质感：搜索框 + 筛选下拉 */
 .search-input,
 .toolbar-select {
-  background: linear-gradient(180deg, rgba(237, 230, 255, 0.65), rgba(255, 255, 255, 0.85) 55%, rgba(225, 239, 255, 0.6));
-  border: 1px solid rgba(134, 59, 255, 0.22);
+  background: #FFFFFF;
+  border: 1px solid rgba(18, 18, 18, 0.1);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.95),
     inset 0 2px 4px -2px rgba(255, 255, 255, 0.85),
