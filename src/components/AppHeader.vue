@@ -61,8 +61,8 @@ const logoUrl = import.meta.env.BASE_URL + 'favicon.svg';
         <button type="button" class="nav-add" @click="ui.openSave" aria-label="添加帖子">
           <span class="hover-circle" aria-hidden="true"></span>
           <span class="label-stack">
-            <span class="pill-label"><PhPlus :size="16" weight="bold" />添加帖子</span>
-            <span class="pill-label-hover" aria-hidden="true"><PhPlus :size="16" weight="bold" />添加帖子</span>
+            <span class="pill-label"><PhPlus :size="16" weight="bold" />Add Post</span>
+            <span class="pill-label-hover" aria-hidden="true"><PhPlus :size="16" weight="bold" />Add Post</span>
           </span>
         </button>
       </div>
@@ -75,8 +75,8 @@ const logoUrl = import.meta.env.BASE_URL + 'favicon.svg';
       >
         <span class="hover-circle" aria-hidden="true"></span>
         <span class="label-stack">
-          <span class="pill-label"><PhPlus :size="16" weight="bold" />添加帖子</span>
-          <span class="pill-label-hover" aria-hidden="true"><PhPlus :size="16" weight="bold" />添加帖子</span>
+          <span class="pill-label"><PhPlus :size="16" weight="bold" />Add Post</span>
+          <span class="pill-label-hover" aria-hidden="true"><PhPlus :size="16" weight="bold" />Add Post</span>
         </span>
       </button>
 
