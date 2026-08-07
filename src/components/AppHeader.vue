@@ -168,7 +168,7 @@ const logoUrl = import.meta.env.BASE_URL + 'favicon.svg';
   align-items: stretch;
   gap: 3px;
   margin: 0;
-  padding: 3px 0 3px 3px;
+  padding: 3px;
   height: 100%;
 }
 .pill-item {
