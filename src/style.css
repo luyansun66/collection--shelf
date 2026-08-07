@@ -353,7 +353,8 @@
     inset 0 2px 4px -2px rgba(255, 255, 255, 0.7),
     inset 0 -1px 0 rgba(255, 255, 255, 0.25),
     0 0 0 1px rgba(18, 18, 18, 0.04),
-    0 3px 12px rgba(18, 18, 18, 0.08);
+    0 2px 6px rgba(18, 18, 18, 0.06),
+    0 10px 28px rgba(18, 18, 18, 0.10);
   background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.32) 42%, rgba(255, 255, 255, 0.08));
   backdrop-filter: blur(10px) saturate(160%);
   -webkit-backdrop-filter: blur(10px) saturate(160%);
@@ -368,14 +369,24 @@
 .chip-status-queued { background-color: #7E14FF; color: #FFFFFF; }
 .chip-status-reading { background-color: #863BFF; color: #FFFFFF; }
 .chip-status-digested { background-color: #6C60FF; color: #FFFFFF; }
-.chip-status-archived { background-color: #47BFFF; color: #121212; }
+.chip-status-archived { background-color: #47BFFF; color: #FFFFFF; }
 .tag {
   display: inline-block;
   padding: 3px 10px;
-  background: var(--surface-soft);
+  background-color: var(--surface-soft);
   color: var(--ink-soft);
-  border: 1px solid var(--line);
+  border: 1px solid rgba(255, 255, 255, 0.8);
   border-radius: var(--radius-pill);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    inset 0 2px 4px -2px rgba(255, 255, 255, 0.7),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.2),
+    0 0 0 1px rgba(18, 18, 18, 0.04),
+    0 2px 6px rgba(18, 18, 18, 0.06),
+    0 10px 28px rgba(18, 18, 18, 0.10);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.32) 42%, rgba(255, 255, 255, 0.08));
+  backdrop-filter: blur(10px) saturate(160%);
+  -webkit-backdrop-filter: blur(10px) saturate(160%);
   font-size: 12px;
   font-weight: 500;
   white-space: nowrap;
