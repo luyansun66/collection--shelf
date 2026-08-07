@@ -234,6 +234,12 @@ onBeforeUnmount(() => {
 /* 空状态：与数据栏间距 60px（去掉全局 96px 上内边距，内容整体上移） */
 .today-page .empty-state { padding-top: 0; }
 
+/* 空状态图标：G1 紫蓝上下渐变背景 + 白色描线 */
+.today-page .empty-icon {
+  background: linear-gradient(180deg, #863BFF, #47BFFF);
+  color: #FFFFFF;
+}
+
 @media (max-width: 640px) {
   .today-page { padding: 36px 16px 80px; }
   .today-progress { width: 100%; justify-content: space-between; }
