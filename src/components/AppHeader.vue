@@ -1,5 +1,6 @@
 <script setup>
 import { ref } from 'vue';
+import { PhPlus } from '@phosphor-icons/vue';
 import { useUI } from '../composables/useUI';
 
 const ui = useUI();
@@ -55,6 +56,14 @@ const logoUrl = import.meta.env.BASE_URL + 'favicon.svg';
           </li>
         </ul>
       </div>
+
+      <button type="button" class="nav-add" @click="ui.openSave" aria-label="添加帖子">
+        <span class="hover-circle" aria-hidden="true"></span>
+        <span class="label-stack">
+          <span class="pill-label"><PhPlus :size="16" weight="bold" />添加帖子</span>
+          <span class="pill-label-hover" aria-hidden="true"><PhPlus :size="16" weight="bold" />添加帖子</span>
+        </span>
+      </button>
 
       <button
         class="mobile-menu-button mobile-only"
@@ -193,6 +202,37 @@ const logoUrl = import.meta.env.BASE_URL + 'favicon.svg';
 }
 .pill:hover .pill-label { transform: translateY(-200%); }
 .pill:hover .pill-label-hover { transform: translateY(0); }
+
+.nav-add {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 36px;
+  padding: 0 18px;
+  margin-left: 8px;
+  border: none;
+  border-radius: 9999px;
+  background: #F5F5F5;
+  color: #000;
+  font-family: var(--font-body);
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+  line-height: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  cursor: pointer;
+  transition: transform var(--duration-fast) var(--ease-out-expo);
+}
+.nav-add:active { transform: scale(0.97); }
+.nav-add .label-stack { display: inline-flex; align-items: center; }
+.nav-add .pill-label,
+.nav-add .pill-label-hover { display: inline-flex; align-items: center; gap: 7px; }
+.nav-add:hover .hover-circle { transform: translateX(-50%) scale(1); }
+.nav-add:hover .pill-label { transform: translateY(-200%); }
+.nav-add:hover .pill-label-hover { transform: translateY(0); }
 
 .mobile-menu-button {
   width: 42px;

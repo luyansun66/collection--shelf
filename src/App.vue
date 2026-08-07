@@ -2,7 +2,6 @@
 import { onMounted, onBeforeUnmount } from 'vue';
 import { RouterView } from 'vue-router';
 import AppHeader from './components/AppHeader.vue';
-import FloatingAddButton from './components/FloatingAddButton.vue';
 import ToastHost from './components/ToastHost.vue';
 import SavePostModal from './components/SavePostModal.vue';
 import PostDetail from './components/PostDetail.vue';
@@ -28,7 +27,6 @@ onBeforeUnmount(() => {});
 <template>
   <a href="#main-content" class="skip-link">跳到主要内容</a>
   <AppHeader />
-  <FloatingAddButton />
 
   <main id="main-content">
     <RouterView />
