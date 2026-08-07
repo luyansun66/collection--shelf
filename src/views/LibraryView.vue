@@ -163,10 +163,11 @@ onBeforeUnmount(() => {
 .library-toolbar {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   gap: 10px;
   margin-bottom: 35px;
 }
-.search-box { position: relative; flex: 1; min-width: 220px; }
+.search-box { position: relative; flex: 0 1 50%; min-width: 220px; }
 .search-icon {
   position: absolute;
   left: 13px;
