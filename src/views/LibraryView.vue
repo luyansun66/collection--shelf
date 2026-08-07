@@ -138,10 +138,10 @@ onBeforeUnmount(() => {
 .library-page {
   max-width: 1200px;
   margin: 0 auto;
-  padding: 48px 20px 96px;
+  padding: 60px 20px 96px;
 }
 .library-head {
-  margin-bottom: 32px;
+  margin-bottom: 45px;
   text-align: center;
 }
 .library-title {
