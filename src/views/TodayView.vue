@@ -236,7 +236,7 @@ onBeforeUnmount(() => {
 
 /* 空状态图标：G1 紫蓝上下渐变背景 + 白色描线 */
 .today-page .empty-icon {
-  background: linear-gradient(180deg, #863BFF, #47BFFF);
+  background: linear-gradient(180deg, rgba(134, 59, 255, 0.6), rgba(71, 191, 255, 0.6));
   color: #FFFFFF;
 }
 
