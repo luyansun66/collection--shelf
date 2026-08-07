@@ -24,6 +24,15 @@
   font-display: swap;
 }
 
+/* 标题/附文字体：Space Grotesk（本地变量 WOFF2，300-700） */
+@font-face {
+  font-family: 'Space Grotesk';
+  src: url('/fonts/SpaceGrotesk.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
   /* 字体：系统栈（SF Pro / PingFang），避免外部字体 CDN 拖慢首屏 */
   --font-heading: ui-sans-serif, -apple-system, "SF Pro Display", "PingFang SC",

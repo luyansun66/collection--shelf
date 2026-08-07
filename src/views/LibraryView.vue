@@ -147,15 +147,16 @@ onBeforeUnmount(() => {
 .library-title {
   margin: 0 0 8px;
   font-size: 43px;
-  font-family: 'Bebas Neue', var(--font-heading);
-  font-weight: 400;
+  font-family: 'Space Grotesk', var(--font-heading);
+  font-weight: 500;
   letter-spacing: -0.02em;
   line-height: 1.15;
 }
 .library-sub {
   margin: 0;
   color: var(--ink-soft);
-  font-family: 'Pacifico', var(--font-body);
+  font-family: 'Space Grotesk', var(--font-body);
+  font-weight: 400;
   font-size: 15px;
 }
 
