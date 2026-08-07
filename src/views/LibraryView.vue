@@ -167,7 +167,7 @@ onBeforeUnmount(() => {
   gap: 10px;
   margin-bottom: 35px;
 }
-.search-box { position: relative; flex: 0 1 50%; min-width: 220px; }
+.search-box { position: relative; flex: 0 1 500px; min-width: 220px; }
 .search-icon {
   position: absolute;
   left: 13px;
