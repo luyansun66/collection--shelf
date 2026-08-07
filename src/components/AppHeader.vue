@@ -55,9 +55,21 @@ const logoUrl = import.meta.env.BASE_URL + 'favicon.svg';
             </button>
           </li>
         </ul>
+        <button type="button" class="nav-add" @click="ui.openSave" aria-label="添加帖子">
+          <span class="hover-circle" aria-hidden="true"></span>
+          <span class="label-stack">
+            <span class="pill-label"><PhPlus :size="16" weight="bold" />添加帖子</span>
+            <span class="pill-label-hover" aria-hidden="true"><PhPlus :size="16" weight="bold" />添加帖子</span>
+          </span>
+        </button>
       </div>
 
-      <button type="button" class="nav-add" @click="ui.openSave" aria-label="添加帖子">
+      <button
+        type="button"
+        class="nav-add nav-add-mobile mobile-only"
+        @click="ui.openSave"
+        aria-label="添加帖子"
+      >
         <span class="hover-circle" aria-hidden="true"></span>
         <span class="label-stack">
           <span class="pill-label"><PhPlus :size="16" weight="bold" />添加帖子</span>
@@ -144,7 +156,7 @@ const logoUrl = import.meta.env.BASE_URL + 'favicon.svg';
   align-items: stretch;
   gap: 3px;
   margin: 0;
-  padding: 3px;
+  padding: 3px 0 3px 3px;
   height: 100%;
 }
 .pill-item {
@@ -211,7 +223,7 @@ const logoUrl = import.meta.env.BASE_URL + 'favicon.svg';
   gap: 7px;
   height: 36px;
   padding: 0 18px;
-  margin-left: 8px;
+  margin: 0 3px 0 0;
   border: none;
   border-radius: 9999px;
   background: #F5F5F5;
@@ -233,6 +245,7 @@ const logoUrl = import.meta.env.BASE_URL + 'favicon.svg';
 .nav-add:hover .hover-circle { transform: translateX(-50%) scale(1); }
 .nav-add:hover .pill-label { transform: translateY(-200%); }
 .nav-add:hover .pill-label-hover { transform: translateY(0); }
+.nav-add-mobile { margin: 0 0 0 8px; }
 
 .mobile-menu-button {
   width: 42px;
@@ -260,6 +273,7 @@ const logoUrl = import.meta.env.BASE_URL + 'favicon.svg';
 .mobile-menu-button.open .hamburger-line:nth-child(1) { transform: rotate(45deg) translateY(3px); }
 .mobile-menu-button.open .hamburger-line:nth-child(2) { transform: rotate(-45deg) translateY(-3px); }
 
+.mobile-only { display: none; }
 @media (max-width: 767px) {
   .desktop-only { display: none; }
   .mobile-only { display: flex; }
