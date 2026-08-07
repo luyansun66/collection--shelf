@@ -182,6 +182,51 @@ onBeforeUnmount(() => {
 }
 .toolbar-select option { text-align: center; }
 
+/* 玻璃质感：搜索框 + 筛选下拉 */
+.search-input,
+.toolbar-select {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.5));
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    inset 0 2px 4px -2px rgba(255, 255, 255, 0.7),
+    0 0 0 1px rgba(18, 18, 18, 0.04),
+    0 2px 6px rgba(18, 18, 18, 0.06),
+    0 10px 28px rgba(18, 18, 18, 0.10);
+  -webkit-backdrop-filter: blur(10px) saturate(160%);
+  backdrop-filter: blur(10px) saturate(160%);
+}
+.search-input:focus,
+.toolbar-select:focus {
+  border-color: rgba(134, 59, 255, 0.65);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    inset 0 2px 4px -2px rgba(255, 255, 255, 0.7),
+    0 0 0 3px rgba(134, 59, 255, 0.18),
+    0 2px 6px rgba(18, 18, 18, 0.06),
+    0 10px 28px rgba(18, 18, 18, 0.10);
+}
+
+@media (prefers-color-scheme: dark) {
+  .search-input,
+  .toolbar-select {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.06));
+    border-color: rgba(255, 255, 255, 0.2);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.12),
+      0 2px 6px rgba(0, 0, 0, 0.3),
+      0 10px 28px rgba(0, 0, 0, 0.35);
+  }
+  .search-input:focus,
+  .toolbar-select:focus {
+    border-color: rgba(134, 59, 255, 0.7);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.12),
+      0 0 0 3px rgba(134, 59, 255, 0.2),
+      0 10px 28px rgba(0, 0, 0, 0.35);
+  }
+}
+
 .library-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
