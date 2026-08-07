@@ -55,6 +55,9 @@ const logoUrl = import.meta.env.BASE_URL + 'favicon.svg';
             </button>
           </li>
         </ul>
+      </div>
+
+      <div class="pill-nav-add desktop-only">
         <button type="button" class="nav-add" @click="ui.openSave" aria-label="添加帖子">
           <span class="hover-circle" aria-hidden="true"></span>
           <span class="label-stack">
@@ -150,6 +153,15 @@ const logoUrl = import.meta.env.BASE_URL + 'favicon.svg';
   background: #121212;
   border-radius: 9999px;
 }
+.pill-nav-add {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 42px;
+  padding: 3px;
+  background: #121212;
+  border-radius: 9999px;
+}
 .pill-list {
   list-style: none;
   display: flex;
@@ -223,7 +235,7 @@ const logoUrl = import.meta.env.BASE_URL + 'favicon.svg';
   gap: 7px;
   height: 36px;
   padding: 0 18px;
-  margin: 0 3px 0 0;
+  margin: 0;
   border: none;
   border-radius: 9999px;
   background: #F5F5F5;
