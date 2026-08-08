@@ -152,6 +152,13 @@ onBeforeUnmount(() => {
   letter-spacing: -0.02em;
   line-height: 1.15;
 }
+
+/* 空状态图标：与一级页一致，G1 紫蓝渐变 60% + 白色图标 */
+.library-page .empty-icon {
+  background: linear-gradient(180deg, rgba(134, 59, 255, 0.6), rgba(71, 191, 255, 0.6));
+  color: #FFFFFF;
+}
+
 .library-sub {
   margin: 0;
   color: var(--ink-soft);
