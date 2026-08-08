@@ -102,7 +102,7 @@
 
 /* 深色模式：由 JS 在 <html> 上设置 data-theme="dark"（设置页手动选择或跟随系统） */
 [data-theme='dark'] {
-  --bg: #0F1012;
+  --bg: #110F18;
   --bg-soft: #15171A;
   --surface: #17181B;
   --surface-soft: #1E2024;
@@ -148,6 +148,9 @@
 [data-theme='dark'] .chip-status-reading { background-color: #A06BFF; color: #FFFFFF; }
 [data-theme='dark'] .chip-status-digested { background-color: #8A7BFF; color: #FFFFFF; }
 [data-theme='dark'] .chip-status-archived { background-color: #4FC6FF; color: #0F1012; }
+
+/* 深色模式：页面背景纯色，去掉颗粒纹理 */
+[data-theme='dark'] .grain { opacity: 0; }
 
 /* 深色模式下标签/自定义标签的玻璃高光减弱为暗玻璃 */
 [data-theme='dark'] .chip,
