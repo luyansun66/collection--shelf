@@ -1,7 +1,7 @@
 import Dexie from 'dexie';
 
 // 创建数据库实例
-export const db = new Dexie('BookmarkDB');
+export const db = new Dexie('CollectionShelfDB');
 
 // 版本 1：基础帖子表
 db.version(1).stores({
