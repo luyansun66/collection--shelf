@@ -199,11 +199,10 @@ onBeforeUnmount(() => {
 }
 .search-input:focus,
 .toolbar-select:focus {
-  border-color: rgba(134, 59, 255, 0.5);
+  border-color: rgba(18, 18, 18, 0.18);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.95),
     inset 0 2px 4px -2px rgba(255, 255, 255, 0.85),
-    0 0 0 3px rgba(134, 59, 255, 0.2),
     0 2px 8px rgba(18, 18, 18, 0.06),
     0 10px 30px rgba(18, 18, 18, 0.09);
 }
@@ -220,10 +219,9 @@ onBeforeUnmount(() => {
   }
   .search-input:focus,
   .toolbar-select:focus {
-    border-color: rgba(134, 59, 255, 0.7);
+    border-color: rgba(255, 255, 255, 0.35);
     box-shadow:
       inset 0 1px 0 rgba(255, 255, 255, 0.12),
-      0 0 0 3px rgba(134, 59, 255, 0.2),
       0 10px 28px rgba(0, 0, 0, 0.35);
   }
 }
