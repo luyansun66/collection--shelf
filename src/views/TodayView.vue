@@ -126,7 +126,7 @@ onBeforeUnmount(() => {
 .today-page {
   max-width: 760px;
   margin: 0 auto;
-  padding: 72px 20px 96px;
+  padding: 42px 20px 96px;
 }
 
 .today-hero {
