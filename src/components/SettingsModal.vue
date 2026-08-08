@@ -4,10 +4,18 @@ import { PhX, PhDownloadSimple, PhUploadSimple, PhTrashSimple, PhPlus, PhTag } f
 import { postDB, settingsDB, db } from '../db';
 import { useStats } from '../composables/useStats';
 import { useToast } from '../composables/useToast';
+import { useTheme } from '../composables/useTheme';
 
 const emit = defineEmits(['close']);
 const { calculateStats } = useStats();
 const { success, error } = useToast();
+const { theme, setTheme } = useTheme();
+
+const THEME_OPTIONS = [
+  { value: 'light', label: '浅色' },
+  { value: 'dark', label: '深色' },
+  { value: 'system', label: '跟随系统' }
+];
 
 const st = ref({ total: 0, queued: 0, digested: 0, archived: 0, weeklyDigested: 0, monthlyNotes: 0, consecutiveDays: 0, readRate: 0 });
 const presetTags = ref([]);
@@ -121,6 +129,23 @@ const clearAll = async () => {
             </div>
           </section>
 
+          <!-- 外观 -->
+          <section class="settings-section">
+            <h3 class="settings-section-title">外观</h3>
+            <div class="theme-group" role="radiogroup" aria-label="主题模式">
+              <button
+                v-for="opt in THEME_OPTIONS"
+                :key="opt.value"
+                type="button"
+                class="theme-option"
+                :class="{ active: theme === opt.value }"
+                @click="setTheme(opt.value)"
+              >
+                {{ opt.label }}
+              </button>
+            </div>
+          </section>
+
           <!-- 预设标签 -->
           <section class="settings-section">
             <div class="settings-section-head">
@@ -184,6 +209,31 @@ const clearAll = async () => {
   justify-content: space-between;
 }
 .section-icon { color: var(--ink-faint); }
+
+.theme-group {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.theme-option {
+  padding: 10px 8px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--ink-soft);
+  font-family: var(--font-body);
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color var(--duration-fast) var(--ease-out-expo), background var(--duration-fast) var(--ease-out-expo), color var(--duration-fast) var(--ease-out-expo);
+}
+.theme-option:hover { border-color: var(--line-strong); }
+.theme-option:active { transform: scale(0.98); }
+.theme-option.active {
+  border-color: var(--btn);
+  background: var(--btn);
+  color: var(--btn-contrast);
+}
 
 .stat-grid {
   display: grid;

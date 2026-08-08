@@ -214,23 +214,21 @@ onBeforeUnmount(() => {
     0 10px 30px rgba(18, 18, 18, 0.09);
 }
 
-@media (prefers-color-scheme: dark) {
-  .search-input,
-  .toolbar-select {
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.06));
-    border-color: rgba(255, 255, 255, 0.2);
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.12),
-      0 2px 6px rgba(0, 0, 0, 0.3),
-      0 10px 28px rgba(0, 0, 0, 0.35);
-  }
-  .search-input:focus,
-  .toolbar-select:focus {
-    border-color: rgba(255, 255, 255, 0.35);
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.12),
-      0 10px 28px rgba(0, 0, 0, 0.35);
-  }
+[data-theme='dark'] .search-input,
+[data-theme='dark'] .toolbar-select {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.06));
+  border-color: rgba(255, 255, 255, 0.2);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 2px 6px rgba(0, 0, 0, 0.3),
+    0 10px 28px rgba(0, 0, 0, 0.35);
+}
+[data-theme='dark'] .search-input:focus,
+[data-theme='dark'] .toolbar-select:focus {
+  border-color: rgba(255, 255, 255, 0.35);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 10px 28px rgba(0, 0, 0, 0.35);
 }
 
 .library-grid {

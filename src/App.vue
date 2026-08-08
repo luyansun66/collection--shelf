@@ -8,14 +8,16 @@ import PostDetail from './components/PostDetail.vue';
 import SettingsModal from './components/SettingsModal.vue';
 import { useUI } from './composables/useUI';
 import { initDB, migrateLegacyPosts } from './db';
+import { initTheme } from './composables/useTheme';
 
 const ui = useUI();
 
-// 读取当前主题，供 CSS 变量与系统偏好同步（未来可加手动切换）
+// 初始化数据库并应用主题（浅色/深色/跟随系统）
 onMounted(async () => {
   try {
     await initDB();
     await migrateLegacyPosts();
+    await initTheme();
   } catch (e) {
     console.error('数据库初始化失败:', e);
   }

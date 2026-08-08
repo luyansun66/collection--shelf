@@ -56,15 +56,22 @@
   --btn-contrast: #FFFFFF;
   --btn-hover: #2E2E2E;
 
-  /* 单一强调色：森林绿 */
-  --accent: #2E7D5B;
-  --accent-deep: #1F5C42;
-  --accent-strong: #3C9B71;
-  --accent-soft: #E1EFE7;
+  /* 强调色：logo 紫蓝家族 */
+  --accent: #863BFF;
+  --accent-deep: #6E3FD6;
+  --accent-strong: #9A6BFF;
+  --accent-soft: #EDE6FF;
   --accent-contrast: #FFFFFF;
 
   --danger: #B4503E;
   --danger-soft: #F7E7E2;
+
+  /* 导航：黑底白钮（浅色模式） */
+  --nav-bg: #121212;
+  --nav-pill-bg: #F5F5F5;
+  --nav-pill-text: #000000;
+  --nav-hover-bg: #121212;
+  --nav-hover-text: #FFFFFF;
 
   /* 阴影：向背景色调偏移，不用纯黑 */
   --shadow-card: 0 1px 2px rgba(24, 45, 34, 0.05), 0 10px 28px rgba(24, 45, 34, 0.07);
@@ -93,37 +100,66 @@
   --z-grain: 90;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #111111;
-    --bg-soft: #1A1A1A;
-    --surface: #1B1B1B;
-    --surface-soft: #242424;
-    --ink: #F5F5F5;
-    --ink-soft: #B3B3B3;
-    --ink-faint: #7C7C7C;
-    --line: #2E2E2E;
-    --line-strong: #3E3E3E;
+/* 深色模式：由 JS 在 <html> 上设置 data-theme="dark"（设置页手动选择或跟随系统） */
+[data-theme='dark'] {
+  --bg: #0F1012;
+  --bg-soft: #15171A;
+  --surface: #17181B;
+  --surface-soft: #1E2024;
+  --ink: #E8EAED;
+  --ink-soft: #A6AAB1;
+  --ink-faint: #70757D;
+  --line: #2A2C31;
+  --line-strong: #3B3E45;
 
-    /* 按钮：深色模式反色，保持对比度 */
-    --btn: #F5F5F5;
-    --btn-contrast: #121212;
-    --btn-hover: #E0E0E0;
+  /* 按钮：深色模式反色为浅底深字 */
+  --btn: #F2F2F2;
+  --btn-contrast: #141414;
+  --btn-hover: #D8D9DE;
 
-    --accent: #4FA67E;
-    --accent-deep: #7BCBA4;
-    --accent-strong: #5FBC93;
-    --accent-soft: #1E3A2C;
-    --accent-contrast: #0B1B13;
+  /* 强调色：logo 紫蓝提亮一档 */
+  --accent: #9A6BFF;
+  --accent-deep: #B48DFF;
+  --accent-strong: #8B5CF6;
+  --accent-soft: #2A2340;
+  --accent-contrast: #FFFFFF;
 
-    --danger: #D07A68;
-    --danger-soft: #3A251F;
+  --danger: #E08080;
+  --danger-soft: #3A2626;
 
-    --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.35), 0 12px 30px rgba(0, 0, 0, 0.3);
-    --shadow-lift: 0 2px 4px rgba(0, 0, 0, 0.4), 0 22px 52px rgba(0, 0, 0, 0.45);
-    --shadow-modal: 0 34px 100px rgba(0, 0, 0, 0.6);
-    --shadow-inset: inset 0 1px 0 rgba(255, 255, 255, 0.06);
-  }
+  /* 导航：反转成浅底深钮 */
+  --nav-bg: #F5F5F5;
+  --nav-pill-bg: #121212;
+  --nav-pill-text: #FFFFFF;
+  --nav-hover-bg: #F5F5F5;
+  --nav-hover-text: #121212;
+
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4), 0 12px 30px rgba(0, 0, 0, 0.35);
+  --shadow-lift: 0 2px 4px rgba(0, 0, 0, 0.45), 0 22px 52px rgba(0, 0, 0, 0.5);
+  --shadow-modal: 0 34px 100px rgba(0, 0, 0, 0.65);
+  --shadow-inset: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+/* 深色模式下的标签配色（紫蓝家族提亮） */
+[data-theme='dark'] .chip-intent-want-read { background-color: rgba(237, 230, 255, 0.12); color: #C7B8FF; }
+[data-theme='dark'] .chip-intent-reference { background-color: rgba(160, 150, 255, 0.16); color: #ABA6FF; }
+[data-theme='dark'] .chip-intent-material { background-color: rgba(71, 191, 255, 0.16); color: #93D2FF; }
+[data-theme='dark'] .chip-status-queued { background-color: #9B4DFF; color: #FFFFFF; }
+[data-theme='dark'] .chip-status-reading { background-color: #A06BFF; color: #FFFFFF; }
+[data-theme='dark'] .chip-status-digested { background-color: #8A7BFF; color: #FFFFFF; }
+[data-theme='dark'] .chip-status-archived { background-color: #4FC6FF; color: #0F1012; }
+
+/* 深色模式下标签/自定义标签的玻璃高光减弱为暗玻璃 */
+[data-theme='dark'] .chip,
+[data-theme='dark'] .tag {
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.04));
+  border-color: rgba(255, 255, 255, 0.18);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    inset 0 2px 4px -2px rgba(255, 255, 255, 0.1),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.06),
+    0 2px 6px rgba(0, 0, 0, 0.3),
+    0 10px 28px rgba(0, 0, 0, 0.35);
 }
 
 @layer base {
@@ -239,7 +275,7 @@
   width: 26px;
   height: 26px;
   border-radius: var(--radius-pill);
-  background: rgba(255, 255, 255, 0.18);
+  background: color-mix(in srgb, var(--btn-contrast) 14%, transparent);
   display: inline-flex;
   align-items: center;
   justify-content: center;

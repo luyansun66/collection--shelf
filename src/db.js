@@ -315,6 +315,7 @@ export const settingsDB = {
     if (!settings) {
       const defaultSettings = {
         key: 'main',
+        theme: 'system',
         presetTags: ['技术', '设计', '产品', '写作', '学习', '生活'],
         skillPresetTags: ['开发技术', '创意设计', '文档处理', '工作流自动化', '文案写作'],
         queueLimit: 50
