@@ -110,6 +110,7 @@ const logoUrl = import.meta.env.BASE_URL + 'favicon.svg';
   top: 0;
   z-index: var(--z-nav);
   padding: 30px 16px 30px;
+  background: var(--bg);
   pointer-events: none;
 }
 .pill-nav {
