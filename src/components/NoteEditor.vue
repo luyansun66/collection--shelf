@@ -2,13 +2,24 @@
   <div class="note-editor-wrapper">
     <div class="note-editor-toolbar">
       <div class="toolbar-groups">
-        <div class="tool-group">
+        <div class="tool-group para-group">
           <span class="group-label">段落</span>
           <div class="group-btns">
-            <button type="button" :class="{ active: selHeader === false }" @mousedown.prevent="setHeader(false)">正文</button>
-            <button type="button" :class="{ active: selHeader === 1 }" @mousedown.prevent="setHeader(1)">标题</button>
-            <button type="button" :class="{ active: selHeader === 2 }" @mousedown.prevent="setHeader(2)">小标题</button>
-            <button type="button" :class="{ active: selCode }" @mousedown.prevent="toggleCode">代码</button>
+            <div class="para-dropdown" :class="{ open: paraOpen }" ref="paraDropdownRef">
+              <button type="button" class="para-trigger" @mousedown.prevent="paraOpen = !paraOpen">
+                <span class="para-trigger-label">{{ currentParaLabel }}</span>
+                <svg class="para-arrow" width="10" height="10" viewBox="0 0 10 10"><path d="M2 3.5L5 6.5L8 3.5" stroke="currentColor" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+              <div v-if="paraOpen" class="para-menu" @mousedown.stop>
+                <button
+                  v-for="opt in paraOptions"
+                  :key="opt.key"
+                  type="button"
+                  :class="{ active: currentParaKey === opt.key }"
+                  @mousedown.prevent="setPara(opt.key); paraOpen = false"
+                >{{ opt.label }}</button>
+              </div>
+            </div>
           </div>
         </div>
         <div class="tool-group">
@@ -24,7 +35,7 @@
           <span class="group-label">列表</span>
           <div class="group-btns">
             <button type="button" :class="{ active: selList === 'ordered' }" @mousedown.prevent="setList('ordered')">1.</button>
-            <button type="button" :class="{ active: selList === 'bullet' }" @mousedown.prevent="setList('bullet')">•</button>
+            <button type="button" :class="{ active: selList === 'bullet' }" @mousedown.prevent="setList('bullet')">&bull;</button>
           </div>
         </div>
         <div class="tool-group table-group">
@@ -76,7 +87,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted, onBeforeUnmount, watch } from 'vue';
+import { ref, computed, onMounted, onBeforeUnmount, watch } from 'vue';
 import { PhPaperclip } from '@phosphor-icons/vue';
 import Quill from 'quill';
 import Table from 'quill/modules/table';
@@ -95,6 +106,7 @@ const { error } = useToast();
 
 const editorRef = ref(null);
 const fileInput = ref(null);
+const paraDropdownRef = ref(null);
 let quill = null;
 
 // 格式状态
@@ -102,9 +114,25 @@ const selBold = ref(false);
 const selItalic = ref(false);
 const selUnderline = ref(false);
 const selStrike = ref(false);
-const selHeader = ref(false);
-const selCode = ref(false);
 const selList = ref(null);
+
+// 段落下拉
+const paraOpen = ref(false);
+const currentParaKey = ref('body');
+
+const paraOptions = [
+  { key: 'h1', label: '标题' },
+  { key: 'h2', label: '小标题' },
+  { key: 'h3', label: '副标题' },
+  { key: 'body', label: '正文' },
+  { key: 'code', label: '等宽样式' },
+  { key: 'quote', label: '引用块' }
+];
+
+const currentParaLabel = computed(() => {
+  const found = paraOptions.find(opt => opt.key === currentParaKey.value);
+  return found ? found.label : '正文';
+});
 
 // 表格状态
 const tableOpen = ref(false);
@@ -128,9 +156,19 @@ const updateSelectionState = () => {
   selItalic.value = !!fmt.italic;
   selUnderline.value = !!fmt.underline;
   selStrike.value = !!fmt.strike;
-  selHeader.value = fmt.header === undefined ? false : fmt.header;
-  selCode.value = !!fmt['code-block'];
   selList.value = fmt.list || null;
+
+  // 判断当前段落格式
+  if (fmt['code-block']) {
+    currentParaKey.value = 'code';
+  } else if (fmt.blockquote) {
+    currentParaKey.value = 'quote';
+  } else if (fmt.header) {
+    const level = fmt.header;
+    currentParaKey.value = level === 1 ? 'h1' : level === 2 ? 'h2' : 'h3';
+  } else {
+    currentParaKey.value = 'body';
+  }
 
   // 光标是否在表格内
   try {
@@ -149,8 +187,38 @@ const applyLine = (name, value) => {
   quill.formatLine(range.index, range.length || 1, name, value);
 };
 
-const setHeader = (v) => applyLine('header', v || false);
-const toggleCode = () => applyLine('code-block', !selCode.value);
+const setPara = (key) => {
+  // 先清除所有段落级的格式
+  const range = currentRange();
+  if (!range) return;
+
+  // 取消 code-block
+  if (quill.getFormat(range)['code-block']) {
+    quill.formatLine(range.index, range.length || 1, 'code-block', false);
+  }
+  // 取消 blockquote
+  if (quill.getFormat(range)['blockquote']) {
+    quill.formatLine(range.index, range.length || 1, 'blockquote', false);
+  }
+
+  if (key === 'code') {
+    applyLine('code-block', true);
+  } else if (key === 'quote') {
+    applyLine('blockquote', true);
+  } else if (key === 'h1') {
+    applyLine('header', 1);
+  } else if (key === 'h2') {
+    applyLine('header', 2);
+  } else if (key === 'h3') {
+    applyLine('header', 3);
+  } else {
+    // body
+    applyLine('header', false);
+  }
+
+  currentParaKey.value = key;
+};
+
 const setList = (v) => applyLine('list', selList.value === v ? false : v);
 const toggleFormat = (name) => {
   const range = currentRange();
@@ -207,7 +275,7 @@ const insertFile = (file) => {
   const reader = new FileReader();
   reader.onload = (e) => {
     const range = quill.getSelection(true);
-    const text = `附件：${file.name}`;
+    const text = '附件：' + file.name;
     quill.insertText(range.index, text, 'user');
     quill.setSelection(range.index, text.length);
     quill.format('link', e.target.result);
@@ -228,9 +296,16 @@ const handlePaste = (event) => {
   }
 };
 
+// 点击外部关闭下拉
+const onClickOutside = (e) => {
+  if (paraDropdownRef.value && !paraDropdownRef.value.contains(e.target)) {
+    paraOpen.value = false;
+  }
+};
+
 const triggerFile = () => fileInput.value && fileInput.value.click();
 const onFileChange = (e) => {
-  const file = e.target.files && e.target.files[0];
+  const file = e && e.target && e.target.files && e.target.files[0];
   e.target.value = '';
   if (!file) return;
   if (file.type.startsWith('image/')) insertImage(file);
@@ -260,12 +335,14 @@ onMounted(() => {
   quill.on('selection-change', updateSelectionState);
 
   editorRef.value.addEventListener('paste', handlePaste);
+  document.addEventListener('mousedown', onClickOutside);
 });
 
 onBeforeUnmount(() => {
   if (editorRef.value) {
     editorRef.value.removeEventListener('paste', handlePaste);
   }
+  document.removeEventListener('mousedown', onClickOutside);
   quill = null;
 });
 
@@ -337,6 +414,78 @@ watch(() => props.modelValue, (newVal) => {
   background: var(--accent-soft);
   color: var(--accent-deep);
 }
+
+/* 段落下拉 */
+.para-group { position: relative; }
+.para-dropdown { position: relative; }
+.para-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 90px;
+  height: 26px;
+  padding: 0 8px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--surface);
+  color: var(--ink-soft);
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  transition: border-color var(--duration-fast) var(--ease-out-expo), background var(--duration-fast) var(--ease-out-expo), color var(--duration-fast) var(--ease-out-expo);
+}
+.para-trigger:hover { border-color: var(--line-strong); color: var(--ink); }
+.para-dropdown.open .para-trigger {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-deep);
+}
+.para-trigger-label { flex: 1; text-align: left; }
+.para-arrow { flex-shrink: 0; transition: transform var(--duration-fast) var(--ease-out-expo); }
+.para-dropdown.open .para-arrow { transform: rotate(180deg); }
+
+.para-menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  z-index: 10;
+  min-width: 110px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  box-shadow: var(--shadow-lift);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.para-menu button {
+  width: 100%;
+  height: 28px;
+  padding: 0 10px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink-soft);
+  font-family: var(--font-body);
+  font-size: 12.5px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--duration-fast) var(--ease-out-expo), color var(--duration-fast) var(--ease-out-expo);
+}
+.para-menu button:hover {
+  background: var(--surface-soft);
+  color: var(--ink);
+}
+.para-menu button.active {
+  background: var(--accent-soft);
+  color: var(--accent-deep);
+  font-weight: 600;
+}
+
 .table-group { position: relative; }
 .table-menu {
   position: absolute;
