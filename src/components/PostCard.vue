@@ -40,7 +40,6 @@ const statusClass = {
 
         <h3 class="card-title">{{ post.title || '未命名' }}</h3>
 
-        <p v-if="post.digest" class="card-digest">{{ post.digest }}</p>
 
         <div class="card-tags" v-if="post.tags && post.tags.length">
           <span v-for="tag in post.tags.slice(0, 3)" :key="tag" class="tag">{{ tag }}</span>
@@ -129,18 +128,6 @@ const statusClass = {
   min-height: 2.9em;
 }
 
-.card-digest {
-  margin: 0;
-  font-size: 12.5px;
-  color: var(--accent-deep);
-  background: var(--accent-soft);
-  border-radius: 10px;
-  padding: 7px 10px;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
 
 .card-tags { display: flex; flex-wrap: wrap; gap: 6px; }
 
