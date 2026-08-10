@@ -1,14 +1,14 @@
 <script setup>
 import { ref, computed, watch } from 'vue';
 import {
-  PhX, PhArrowUpRight, PhCheck, PhArchiveBox, PhTrashSimple, PhPencilSimple, PhPlus, PhArrowClockwise, PhBookOpen, PhCaretDown
+  PhX, PhArrowUpRight, PhCheck, PhArchiveBox, PhTrashSimple, PhPencilSimple, PhPlus, PhArrowClockwise, PhBookOpen, PhCaretDown, PhPushPin, PhCopy
 } from '@phosphor-icons/vue';
 import NoteEditor from './NoteEditor.vue';
 import { postDB, settingsDB, INTENT_LABEL } from '../db';
 import { useSound } from '../composables/useSound';
 import { useToast } from '../composables/useToast';
 import { useUI } from '../composables/useUI';
-import { platformLabel, formatFullDate } from '../utils/format';
+import { platformLabel, formatFullDate, formatRelativeTime } from '../utils/format';
 
 const props = defineProps({
   post: { type: Object, required: true },
@@ -41,7 +41,6 @@ const INTENT_OPTIONS = [
 const localNotes = ref([]);
 const isAddingNote = ref(false);
 const newNoteContent = ref('');
-const editingNoteIndex = ref(-1);
 const editNoteContent = ref('');
 
 const statusLabel = {
@@ -56,6 +55,7 @@ const platformLabelText = computed(() => platformLabel(localPost.value.platform)
 watch(() => props.post, (val) => {
   if (val && Object.keys(val).length) {
     localPost.value = { ...val };
+    localNotes.value = (val.notes || []).map((n) => ({ pinned: false, ...n }));
   }
 }, { immediate: true });
 
@@ -63,9 +63,11 @@ watch(() => props.visible, async (val) => {
   if (!val) return;
   isEditing.value = false;
   isAddingNote.value = false;
-  editingNoteIndex.value = -1;
+  editingNoteId.value = null;
+  draftNoteId.value = null;
+  clearTimeout(saveTimer);
+  saveState.value = 'idle';
   digestDraft.value = localPost.value.digest || '';
-  localNotes.value = props.post?.notes ? [...props.post.notes] : [];
   const settings = await settingsDB.get();
   presetTags.value = settings.presetTags || [];
 
@@ -190,40 +192,144 @@ const saveEditing = async () => {
   notifyChanged();
 };
 
-// 笔记
+// 笔记（iOS 备忘录风格：自动保存 / 置顶 / 时间排序 / 卡片列表）
+const draftNoteId = ref(null);
+const editingNoteId = ref(null);
+const saveState = ref('idle');
+let saveTimer = null;
+
+const noteText = (html) => {
+  const div = document.createElement('div');
+  div.innerHTML = html || '';
+  return (div.innerText || div.textContent || '').trim();
+};
+const noteTitle = (html) => {
+  const lines = noteText(html).split('\n').map((l) => l.trim()).filter(Boolean);
+  return lines[0] || '无标题';
+};
+const notePreview = (html) => {
+  const lines = noteText(html).split('\n').map((l) => l.trim()).filter(Boolean);
+  const rest = lines.slice(1).join(' ');
+  return rest.length > 60 ? rest.slice(0, 60) + '…' : rest;
+};
+
+const sortedNotes = computed(() => [...localNotes.value].sort((a, b) => {
+  const pa = a.pinned ? 1 : 0;
+  const pb = b.pinned ? 1 : 0;
+  if (pa !== pb) return pb - pa;
+  return (b.updatedAt || b.createdAt || 0) - (a.updatedAt || a.createdAt || 0);
+}));
+
+const markSaving = () => { saveState.value = 'saving'; };
+const scheduleSync = (fn) => {
+  markSaving();
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(async () => {
+    await fn();
+    saveState.value = 'saved';
+  }, 800);
+};
+
 const addNewNote = () => {
   isAddingNote.value = true;
   newNoteContent.value = '';
+  draftNoteId.value = null;
+  saveState.value = 'idle';
 };
-const saveNewNote = async () => {
-  if (!newNoteContent.value.trim()) return;
-  localNotes.value.push({
-    id: Date.now().toString(),
-    content: newNoteContent.value,
-    createdAt: Date.now(),
-    updatedAt: Date.now()
+
+// 新建笔记：输入即创建并自动保存
+watch(newNoteContent, (val) => {
+  if (!isAddingNote.value || !val.trim()) return;
+  scheduleSync(async () => {
+    if (!draftNoteId.value) {
+      draftNoteId.value = Date.now().toString();
+      localNotes.value.push({
+        id: draftNoteId.value,
+        content: val,
+        createdAt: Date.now(),
+        updatedAt: Date.now(),
+        pinned: false
+      });
+    } else {
+      const n = localNotes.value.find((x) => x.id === draftNoteId.value);
+      if (n) {
+        n.content = val;
+        n.updatedAt = Date.now();
+      }
+    }
+    await syncNotes();
   });
-  await syncNotes();
+});
+
+const cancelNewNote = async () => {
+  clearTimeout(saveTimer);
+  if (draftNoteId.value && !newNoteContent.value.trim()) {
+    const idx = localNotes.value.findIndex((x) => x.id === draftNoteId.value);
+    if (idx !== -1) {
+      localNotes.value.splice(idx, 1);
+      await syncNotes();
+    }
+  }
   isAddingNote.value = false;
   newNoteContent.value = '';
-  success('笔记已保存');
+  draftNoteId.value = null;
+  saveState.value = 'idle';
 };
-const editNote = (index) => {
-  editingNoteIndex.value = index;
-  editNoteContent.value = localNotes.value[index].content;
+
+const editNote = (id) => {
+  const n = localNotes.value.find((x) => x.id === id);
+  if (!n) return;
+  editingNoteId.value = id;
+  editNoteContent.value = n.content;
+  saveState.value = 'idle';
 };
-const saveEditNote = async (index) => {
-  localNotes.value[index].content = editNoteContent.value;
-  localNotes.value[index].updatedAt = Date.now();
+
+// 编辑笔记：自动保存
+watch(editNoteContent, (val) => {
+  if (!editingNoteId.value) return;
+  scheduleSync(async () => {
+    const n = localNotes.value.find((x) => x.id === editingNoteId.value);
+    if (n) {
+      n.content = val;
+      n.updatedAt = Date.now();
+    }
+    await syncNotes();
+  });
+});
+
+const cancelEditNote = () => {
+  clearTimeout(saveTimer);
+  editingNoteId.value = null;
+  saveState.value = 'idle';
+};
+
+const togglePin = async (id) => {
+  const n = localNotes.value.find((x) => x.id === id);
+  if (!n) return;
+  n.pinned = !n.pinned;
   await syncNotes();
-  editingNoteIndex.value = -1;
-  success('笔记已更新');
 };
-const deleteNote = async (index) => {
+
+const copyNote = async (id) => {
+  const n = localNotes.value.find((x) => x.id === id);
+  if (!n) return;
+  try {
+    await navigator.clipboard.writeText(noteText(n.content));
+    success('笔记已复制');
+  } catch {
+    error('复制失败，请重试');
+  }
+};
+
+const deleteNote = async (id) => {
   if (!confirm('确定删除这条笔记吗？')) return;
-  localNotes.value.splice(index, 1);
-  await syncNotes();
+  const idx = localNotes.value.findIndex((x) => x.id === id);
+  if (idx !== -1) {
+    localNotes.value.splice(idx, 1);
+    await syncNotes();
+  }
 };
+
 const syncNotes = async () => {
   await postDB.update(localPost.value.id, { notes: localNotes.value });
   notifyChanged();
@@ -326,11 +432,11 @@ const syncNotes = async () => {
               </div>
             </div>
 
-            <!-- 笔记 -->
+            <!-- 笔记（iOS 备忘录风格） -->
             <section class="notes-section">
               <div class="notes-head">
                 <h3 class="detail-section-title">笔记 ({{ localNotes.length }})</h3>
-                <button v-if="!isAddingNote" class="btn btn-ghost btn-sm" @click="addNewNote">
+                <button v-if="!isAddingNote && editingNoteId === null" class="btn btn-ghost btn-sm" @click="addNewNote">
                   <PhPlus :size="14" weight="bold" />
                   写笔记
                 </button>
@@ -339,37 +445,53 @@ const syncNotes = async () => {
               <div v-if="isAddingNote" class="note-editor-block">
                 <NoteEditor v-model="newNoteContent" placeholder="写你的笔记..." />
                 <div class="note-editor-actions">
-                  <button class="btn btn-ghost btn-sm" @click="isAddingNote = false">取消</button>
-                  <button class="btn btn-primary btn-sm" :disabled="!newNoteContent.trim()" @click="saveNewNote">保存笔记</button>
+                  <span class="note-save-state">{{ saveState === 'saving' ? '正在编辑…' : '已保存' }}</span>
+                  <button class="btn btn-ghost btn-sm" @click="cancelNewNote">完成</button>
                 </div>
               </div>
 
               <div v-if="localNotes.length === 0 && !isAddingNote" class="notes-empty">
                 <PhBookOpen :size="26" weight="thin" />
-                <p>还没有笔记</p>
+                <p>轻点下方按钮，写下这条内容对你的价值</p>
+                <button class="btn btn-primary btn-sm" @click="addNewNote">
+                  <PhPlus :size="14" weight="bold" />
+                  新建笔记
+                </button>
               </div>
 
-              <div v-else class="notes-list">
-                <div v-for="(note, index) in localNotes" :key="note.id" class="note-card">
-                  <div v-if="editingNoteIndex !== index">
-                    <div class="note-head">
-                      <span class="note-date">{{ new Date(note.createdAt).toLocaleString('zh-CN') }}</span>
-                      <div class="note-actions">
-                        <button class="note-action" aria-label="编辑笔记" @click="editNote(index)">
+              <div v-else-if="localNotes.length" class="notes-list">
+                <div v-for="note in sortedNotes" :key="note.id" class="note-card" :class="{ 'is-pinned': note.pinned }">
+                  <div v-if="editingNoteId !== note.id" class="note-summary" @click="editNote(note.id)">
+                    <div class="note-summary-main">
+                      <div class="note-summary-title">
+                        <PhPushPin v-if="note.pinned" :size="12" weight="fill" class="note-pin-icon" />
+                        {{ noteTitle(note.content) }}
+                      </div>
+                      <div v-if="notePreview(note.content)" class="note-summary-preview">{{ notePreview(note.content) }}</div>
+                    </div>
+                    <div class="note-summary-side">
+                      <span class="note-date">{{ formatRelativeTime(note.updatedAt || note.createdAt) }}</span>
+                      <div class="note-actions" @click.stop>
+                        <button class="note-action" :class="{ active: note.pinned }" aria-label="置顶笔记" @click="togglePin(note.id)">
+                          <PhPushPin :size="13" :weight="note.pinned ? 'fill' : 'regular'" />
+                        </button>
+                        <button class="note-action" aria-label="复制笔记" @click="copyNote(note.id)">
+                          <PhCopy :size="13" weight="regular" />
+                        </button>
+                        <button class="note-action" aria-label="编辑笔记" @click="editNote(note.id)">
                           <PhPencilSimple :size="13" weight="regular" />
                         </button>
-                        <button class="note-action note-action-danger" aria-label="删除笔记" @click="deleteNote(index)">
+                        <button class="note-action note-action-danger" aria-label="删除笔记" @click="deleteNote(note.id)">
                           <PhTrashSimple :size="13" weight="regular" />
                         </button>
                       </div>
                     </div>
-                    <div class="note-content" v-html="note.content"></div>
                   </div>
-                  <div v-else>
+                  <div v-else class="note-editor-block">
                     <NoteEditor v-model="editNoteContent" placeholder="编辑笔记..." />
                     <div class="note-editor-actions">
-                      <button class="btn btn-ghost btn-sm" @click="editingNoteIndex = -1">取消</button>
-                      <button class="btn btn-primary btn-sm" @click="saveEditNote(index)">保存</button>
+                      <span class="note-save-state">{{ saveState === 'saving' ? '正在编辑…' : '已保存' }}</span>
+                      <button class="btn btn-ghost btn-sm" @click="cancelEditNote">完成</button>
                     </div>
                   </div>
                 </div>
@@ -545,12 +667,45 @@ const syncNotes = async () => {
   border: 1px solid var(--line);
   border-radius: 14px;
   padding: 14px;
+  transition: border-color var(--duration-fast) var(--ease-out-expo), box-shadow var(--duration-base) var(--ease-out-expo);
 }
-.note-head {
+.note-card.is-pinned {
+  border-color: color-mix(in srgb, var(--accent) 35%, var(--line));
+}
+.note-summary {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 8px;
+  gap: 12px;
+  cursor: pointer;
+}
+.note-summary-main { flex: 1; min-width: 0; }
+.note-summary-title {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.note-pin-icon { color: var(--accent); flex: none; }
+.note-summary-preview {
+  margin-top: 3px;
+  font-size: 12.5px;
+  color: var(--ink-faint);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.note-summary-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  flex: none;
 }
 .note-date { font-size: 12px; color: var(--ink-faint); }
 .note-actions { display: flex; gap: 4px; }
@@ -569,6 +724,7 @@ const syncNotes = async () => {
 }
 .note-action:hover { background: var(--line); color: var(--ink); }
 .note-action-danger:hover { background: var(--danger-soft); color: var(--danger); }
+.note-action.active { color: var(--accent); }
 .note-content { font-size: 13.5px; line-height: 1.7; color: var(--ink-soft); }
 .note-content :deep(img) { max-width: 100%; border-radius: 8px; margin: 8px 0; }
 .note-content :deep(p) { margin: 0 0 8px; }
@@ -579,7 +735,14 @@ const syncNotes = async () => {
 .note-content :deep(blockquote) { border-left: 3px solid var(--accent); padding-left: 12px; color: var(--ink-soft); }
 
 .note-editor-block { margin-bottom: 14px; }
-.note-editor-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 10px; }
+.note-editor-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 10px;
+}
+.note-save-state { font-size: 12px; color: var(--ink-faint); }
 
 .edit-form { display: flex; flex-direction: column; gap: 16px; }
 .tag-checkboxes { display: flex; flex-wrap: wrap; gap: 8px; }

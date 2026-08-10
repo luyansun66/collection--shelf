@@ -26,6 +26,20 @@ export function formatNoteDate(ts) {
   return `${d.getMonth() + 1}月${d.getDate()}日 ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
 }
 
+// iOS 备忘录风格：相对时间（刚刚 / x分钟前 / x小时前 / x天前，超过一周显示日期）
+export function formatRelativeTime(ts) {
+  if (!ts) return '';
+  const diff = Date.now() - ts;
+  const min = 60 * 1000;
+  const hour = 60 * min;
+  const day = 24 * hour;
+  if (diff < min) return '刚刚';
+  if (diff < hour) return `${Math.floor(diff / min)}分钟前`;
+  if (diff < day) return `${Math.floor(diff / hour)}小时前`;
+  if (diff < 7 * day) return `${Math.floor(diff / day)}天前`;
+  return formatNoteDate(ts);
+}
+
 export function domainOf(url) {
   try {
     return new URL(url).hostname.replace(/^www\./, '');
