@@ -355,6 +355,25 @@ const deleteNote = async (id) => {
 const syncNotes = async () => {
   await postDB.update(localPost.value.id, { notes: localNotes.value });
   notifyChanged();
+};
+
+/* digestDraft 自动保存 */
+const digestSaveTimer = ref(null);
+const saveDigestDraft = async () => {
+  if (!localPost.value.id) return;
+  localPost.value.digest = digestDraft.value;
+  await postDB.update(localPost.value.id, { digest: digestDraft.value });
+};
+const scheduleDigestSave = () => {
+  clearTimeout(digestSaveTimer.value);
+  digestSaveTimer.value = setTimeout(async () => {
+    await saveDigestDraft();
+  }, 800);
+};
+watch(digestDraft, (val) => {
+  if (val === undefined || val === null) return;
+  scheduleDigestSave();
+});
 
 /* 弹窗关闭前强制保存未完成的笔记 */
 const flushPendingNoteEdit = async () => {
@@ -371,12 +390,19 @@ const flushPendingNoteEdit = async () => {
   }
 };
 
+/* 关闭前强制保存 digestDraft */
+const flushDigestDraft = async () => {
+  clearTimeout(digestSaveTimer.value);
+  if (digestDraft.value.trim()) {
+    await saveDigestDraft();
+  }
+};
+
 onBeforeUnmount(async () => {
   await flushPendingNote();
   await flushPendingNoteEdit();
+  await flushDigestDraft();
 });
-
-};
 </script>
 
 <template>
