@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed, watch } from 'vue';
+import { ref, computed, watch, onBeforeUnmount } from 'vue';
 import {
   PhX, PhArrowUpRight, PhCheck, PhArchiveBox, PhTrashSimple, PhPencilSimple, PhPlus, PhArrowClockwise, PhBookOpen, PhCaretDown, PhPushPin, PhCopy
 } from '@phosphor-icons/vue';
@@ -261,6 +261,28 @@ watch(newNoteContent, (val) => {
   });
 });
 
+const flushPendingNote = async () => {
+  if (saveTimer) {
+    clearTimeout(saveTimer);
+    if (draftNoteId.value && newNoteContent.value.trim()) {
+      const n = localNotes.value.find((x) => x.id === draftNoteId.value);
+      if (n) {
+        n.content = newNoteContent.value;
+        n.updatedAt = Date.now();
+      } else {
+        localNotes.value.push({
+          id: draftNoteId.value,
+          content: newNoteContent.value,
+          createdAt: Date.now(),
+          updatedAt: Date.now(),
+          pinned: false
+        });
+      }
+      await syncNotes();
+    }
+  }
+};
+
 const cancelNewNote = async () => {
   clearTimeout(saveTimer);
   if (draftNoteId.value && !newNoteContent.value.trim()) {
@@ -333,6 +355,27 @@ const deleteNote = async (id) => {
 const syncNotes = async () => {
   await postDB.update(localPost.value.id, { notes: localNotes.value });
   notifyChanged();
+
+/* 弹窗关闭前强制保存未完成的笔记 */
+const flushPendingNoteEdit = async () => {
+  if (saveTimer) {
+    clearTimeout(saveTimer);
+    if (editingNoteId.value && editNoteContent.value.trim()) {
+      const n = localNotes.value.find((x) => x.id === editingNoteId.value);
+      if (n) {
+        n.content = editNoteContent.value;
+        n.updatedAt = Date.now();
+        await syncNotes();
+      }
+    }
+  }
+};
+
+onBeforeUnmount(async () => {
+  await flushPendingNote();
+  await flushPendingNoteEdit();
+});
+
 };
 </script>
 
