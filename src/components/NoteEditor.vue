@@ -1,72 +1,103 @@
 <template>
   <div class="note-editor-wrapper">
     <div class="note-editor-toolbar">
-      <div class="format-wrap">
-        <button
-          type="button"
-          class="aa-btn"
-          :class="{ open: formatOpen }"
-          @click="formatOpen = !formatOpen"
-          aria-label="格式"
-        >
-          Aa
-        </button>
-        <div v-if="formatOpen" class="format-menu">
-          <div class="format-group">
-            <span class="format-label">段落</span>
-            <div class="format-btns">
-              <button type="button" :class="{ active: selHeader === false }" @mousedown.prevent="setHeader(false)">正文</button>
-              <button type="button" :class="{ active: selHeader === 1 }" @mousedown.prevent="setHeader(1)">标题</button>
-              <button type="button" :class="{ active: selHeader === 2 }" @mousedown.prevent="setHeader(2)">小标题</button>
-              <button type="button" :class="{ active: selCode }" @mousedown.prevent="toggleCode">代码</button>
-            </div>
+      <div class="toolbar-groups">
+        <div class="tool-group">
+          <span class="group-label">段落</span>
+          <div class="group-btns">
+            <button type="button" :class="{ active: selHeader === false }" @mousedown.prevent="setHeader(false)">正文</button>
+            <button type="button" :class="{ active: selHeader === 1 }" @mousedown.prevent="setHeader(1)">标题</button>
+            <button type="button" :class="{ active: selHeader === 2 }" @mousedown.prevent="setHeader(2)">小标题</button>
+            <button type="button" :class="{ active: selCode }" @mousedown.prevent="toggleCode">代码</button>
           </div>
-          <div class="format-group">
-            <span class="format-label">文字</span>
-            <div class="format-btns">
-              <button type="button" :class="{ active: selBold }" @mousedown.prevent="toggleFormat('bold')"><strong>B</strong></button>
-              <button type="button" :class="{ active: selItalic }" @mousedown.prevent="toggleFormat('italic')"><em>I</em></button>
-              <button type="button" :class="{ active: selUnderline }" @mousedown.prevent="toggleFormat('underline')"><u>U</u></button>
-              <button type="button" :class="{ active: selStrike }" @mousedown.prevent="toggleFormat('strike')"><s>S</s></button>
-            </div>
+        </div>
+        <div class="tool-group">
+          <span class="group-label">文字</span>
+          <div class="group-btns">
+            <button type="button" :class="{ active: selBold }" @mousedown.prevent="toggleFormat('bold')"><strong>B</strong></button>
+            <button type="button" :class="{ active: selItalic }" @mousedown.prevent="toggleFormat('italic')"><em>I</em></button>
+            <button type="button" :class="{ active: selUnderline }" @mousedown.prevent="toggleFormat('underline')"><u>U</u></button>
+            <button type="button" :class="{ active: selStrike }" @mousedown.prevent="toggleFormat('strike')"><s>S</s></button>
           </div>
-          <div class="format-group">
-            <span class="format-label">列表</span>
-            <div class="format-btns">
-              <button type="button" :class="{ active: selList === 'ordered' }" @mousedown.prevent="setList('ordered')">1.</button>
-              <button type="button" :class="{ active: selList === 'bullet' }" @mousedown.prevent="setList('bullet')">•</button>
+        </div>
+        <div class="tool-group">
+          <span class="group-label">列表</span>
+          <div class="group-btns">
+            <button type="button" :class="{ active: selList === 'ordered' }" @mousedown.prevent="setList('ordered')">1.</button>
+            <button type="button" :class="{ active: selList === 'bullet' }" @mousedown.prevent="setList('bullet')">•</button>
+          </div>
+        </div>
+        <div class="tool-group table-group">
+          <span class="group-label">表格</span>
+          <div class="group-btns">
+            <button type="button" class="table-trigger" :class="{ open: tableOpen }" @mousedown.prevent="tableOpen = !tableOpen">
+              插入表格
+            </button>
+          </div>
+          <div v-if="tableOpen" class="table-menu">
+            <div class="table-stepper">
+              <label>行
+                <input type="number" min="2" max="8" v-model.number="tableRows" />
+              </label>
+              <label>列
+                <input type="number" min="1" max="6" v-model.number="tableCols" />
+              </label>
             </div>
+            <button type="button" class="table-insert" @mousedown.prevent="insertTable">插入</button>
           </div>
         </div>
       </div>
-      <button type="button" class="tool-btn" title="插入图片" @click="triggerImage">
-        <PhImage :size="14" weight="regular" />
-      </button>
+      <div class="toolbar-right">
+        <button type="button" class="tool-btn" title="添加文件/媒体" @click="triggerFile">
+          <PhPaperclip :size="14" weight="regular" />
+        </button>
+      </div>
     </div>
+
+    <div v-if="inTable" class="table-actions">
+      <span class="table-actions-label">表格</span>
+      <button type="button" @mousedown.prevent="tableAction('insertRowAbove')">上方插入行</button>
+      <button type="button" @mousedown.prevent="tableAction('insertRowBelow')">下方插入行</button>
+      <button type="button" @mousedown.prevent="tableAction('insertColumnLeft')">左插入列</button>
+      <button type="button" @mousedown.prevent="tableAction('insertColumnRight')">右插入列</button>
+      <button type="button" @mousedown.prevent="tableAction('deleteRow')">删除行</button>
+      <button type="button" @mousedown.prevent="tableAction('deleteColumn')">删除列</button>
+    </div>
+
     <div ref="editorRef" class="note-editor"></div>
-    <input ref="fileInput" type="file" accept="image/*" class="visually-hidden" @change="onFileChange" />
+    <input
+      ref="fileInput"
+      type="file"
+      class="visually-hidden"
+      accept="image/*,.pdf,.doc,.docx,.txt,.md"
+      @change="onFileChange"
+    />
   </div>
 </template>
 
 <script setup>
 import { ref, onMounted, onBeforeUnmount, watch } from 'vue';
-import { PhImage } from '@phosphor-icons/vue';
+import { PhPaperclip } from '@phosphor-icons/vue';
 import Quill from 'quill';
+import Table from 'quill/modules/table';
 import 'quill/dist/quill.snow.css';
 import imageCompression from 'browser-image-compression';
+import { useToast } from '../composables/useToast';
+
+Quill.register('modules/table', Table, true);
 
 const props = defineProps({
   modelValue: { type: String, default: '' },
   placeholder: { type: String, default: '写笔记...' }
 });
 const emit = defineEmits(['update:modelValue']);
+const { error } = useToast();
 
 const editorRef = ref(null);
 const fileInput = ref(null);
 let quill = null;
 
-// Aa 格式菜单状态
-const formatOpen = ref(false);
+// 格式状态
 const selBold = ref(false);
 const selItalic = ref(false);
 const selUnderline = ref(false);
@@ -74,6 +105,12 @@ const selStrike = ref(false);
 const selHeader = ref(false);
 const selCode = ref(false);
 const selList = ref(null);
+
+// 表格状态
+const tableOpen = ref(false);
+const tableRows = ref(3);
+const tableCols = ref(3);
+const inTable = ref(false);
 
 const currentRange = () => {
   if (!quill) return null;
@@ -94,6 +131,16 @@ const updateSelectionState = () => {
   selHeader.value = fmt.header === undefined ? false : fmt.header;
   selCode.value = !!fmt['code-block'];
   selList.value = fmt.list || null;
+
+  // 光标是否在表格内
+  try {
+    const leaf = quill.getLeaf(range.index);
+    let el = leaf && leaf[0] ? leaf[0].domNode : null;
+    while (el && el.tagName !== 'TABLE') el = el.parentElement;
+    inTable.value = !!el;
+  } catch {
+    inTable.value = false;
+  }
 };
 
 const applyLine = (name, value) => {
@@ -111,7 +158,23 @@ const toggleFormat = (name) => {
   quill.format(name, !quill.getFormat(range)[name]);
 };
 
-// 图片
+// 表格
+const insertTable = () => {
+  const rows = Math.min(Math.max(tableRows.value || 3, 2), 8);
+  const cols = Math.min(Math.max(tableCols.value || 3, 1), 6);
+  quill.getModule('table').insertTable(rows, cols);
+  tableOpen.value = false;
+  updateSelectionState();
+};
+const tableAction = (action) => {
+  const table = quill.getModule('table');
+  if (table && typeof table[action] === 'function') {
+    table[action]();
+    updateSelectionState();
+  }
+};
+
+// 图片/文件
 const compressImage = async (file) => {
   try {
     return await imageCompression(file, {
@@ -136,6 +199,23 @@ const insertImage = async (file) => {
   reader.readAsDataURL(compressed);
 };
 
+const insertFile = (file) => {
+  if (file.size > 2 * 1024 * 1024) {
+    error('文件不能超过 2MB');
+    return;
+  }
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    const range = quill.getSelection(true);
+    const text = `附件：${file.name}`;
+    quill.insertText(range.index, text, 'user');
+    quill.setSelection(range.index, text.length);
+    quill.format('link', e.target.result);
+    quill.setSelection(range.index + text.length);
+  };
+  reader.readAsDataURL(file);
+};
+
 const handlePaste = (event) => {
   const items = event.clipboardData.items;
   for (const item of items) {
@@ -148,17 +228,13 @@ const handlePaste = (event) => {
   }
 };
 
-const triggerImage = () => fileInput.value && fileInput.value.click();
+const triggerFile = () => fileInput.value && fileInput.value.click();
 const onFileChange = (e) => {
-  if (e.target.files && e.target.files[0]) insertImage(e.target.files[0]);
+  const file = e.target.files && e.target.files[0];
   e.target.value = '';
-};
-
-// 点击外部关闭格式菜单
-const onDocClick = (e) => {
-  if (formatOpen.value && !e.target.closest('.format-wrap')) {
-    formatOpen.value = false;
-  }
+  if (!file) return;
+  if (file.type.startsWith('image/')) insertImage(file);
+  else insertFile(file);
 };
 
 onMounted(() => {
@@ -167,7 +243,7 @@ onMounted(() => {
   quill = new Quill(editorRef.value, {
     theme: 'snow',
     placeholder: props.placeholder,
-    modules: { toolbar: false }
+    modules: { toolbar: false, table: true }
   });
 
   if (props.modelValue) {
@@ -184,17 +260,13 @@ onMounted(() => {
   quill.on('selection-change', updateSelectionState);
 
   editorRef.value.addEventListener('paste', handlePaste);
-  document.addEventListener('click', onDocClick);
 });
 
 onBeforeUnmount(() => {
   if (editorRef.value) {
     editorRef.value.removeEventListener('paste', handlePaste);
   }
-  document.removeEventListener('click', onDocClick);
-  if (quill) {
-    quill = null;
-  }
+  quill = null;
 });
 
 watch(() => props.modelValue, (newVal) => {
@@ -214,70 +286,121 @@ watch(() => props.modelValue, (newVal) => {
 }
 .note-editor-toolbar {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 6px 10px;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 8px 10px;
   border-bottom: 1px solid var(--line);
   background: var(--surface-soft);
 }
-.format-wrap { position: relative; }
-.aa-btn {
-  width: 34px;
-  height: 28px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: var(--surface);
-  color: var(--ink);
-  font-family: var(--font-heading);
-  font-size: 13px;
-  font-weight: 700;
-  cursor: pointer;
-  transition: border-color var(--duration-fast) var(--ease-out-expo), background var(--duration-fast) var(--ease-out-expo);
+.toolbar-groups {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  flex: 1;
+  min-width: 0;
 }
-.aa-btn:hover, .aa-btn.open { border-color: var(--accent); color: var(--accent); }
-.format-menu {
+.toolbar-right { margin-left: auto; }
+.tool-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.group-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ink-faint);
+  white-space: nowrap;
+}
+.group-btns { display: flex; flex-wrap: wrap; gap: 4px; }
+.group-btns button,
+.table-trigger {
+  min-width: 30px;
+  height: 26px;
+  padding: 0 7px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--surface);
+  color: var(--ink-soft);
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  transition: border-color var(--duration-fast) var(--ease-out-expo), background var(--duration-fast) var(--ease-out-expo), color var(--duration-fast) var(--ease-out-expo);
+}
+.group-btns button:hover,
+.table-trigger:hover { border-color: var(--line-strong); color: var(--ink); }
+.group-btns button.active,
+.table-trigger.open {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-deep);
+}
+.table-group { position: relative; }
+.table-menu {
   position: absolute;
-  top: 34px;
+  top: 32px;
   left: 0;
   z-index: 10;
-  width: 240px;
+  width: 190px;
   padding: 10px;
   border: 1px solid var(--line);
   border-radius: 12px;
   background: var(--surface);
   box-shadow: var(--shadow-lift);
 }
-.format-group { margin-bottom: 10px; }
-.format-group:last-child { margin-bottom: 0; }
-.format-label {
-  display: block;
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--ink-faint);
-  margin-bottom: 6px;
-}
-.format-btns { display: flex; flex-wrap: wrap; gap: 6px; }
-.format-btns button {
-  min-width: 34px;
-  height: 28px;
-  padding: 0 8px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: var(--surface);
-  color: var(--ink-soft);
-  font-family: var(--font-body);
+.table-stepper { display: flex; gap: 10px; margin-bottom: 10px; }
+.table-stepper label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
   font-size: 12px;
   font-weight: 600;
+  color: var(--ink-soft);
+}
+.table-stepper input {
+  width: 46px;
+  padding: 4px 6px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 12px;
+}
+.table-insert {
+  width: 100%;
+  height: 28px;
+  border: none;
+  border-radius: 8px;
+  background: var(--btn);
+  color: var(--btn-contrast);
+  font-size: 12.5px;
+  font-weight: 600;
   cursor: pointer;
-  transition: border-color var(--duration-fast) var(--ease-out-expo), background var(--duration-fast) var(--ease-out-expo), color var(--duration-fast) var(--ease-out-expo);
 }
-.format-btns button:hover { border-color: var(--line-strong); color: var(--ink); }
-.format-btns button.active {
-  border-color: var(--accent);
-  background: var(--accent-soft);
-  color: var(--accent-deep);
+.table-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--line);
+  background: color-mix(in srgb, var(--accent-soft) 55%, var(--surface));
 }
+.table-actions-label { font-size: 11.5px; font-weight: 700; color: var(--accent-deep); margin-right: 4px; }
+.table-actions button {
+  height: 24px;
+  padding: 0 8px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--surface);
+  color: var(--ink-soft);
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.table-actions button:hover { border-color: var(--line-strong); color: var(--ink); }
 .tool-btn {
   width: 34px;
   height: 28px;
@@ -292,9 +415,7 @@ watch(() => props.modelValue, (newVal) => {
   transition: border-color var(--duration-fast) var(--ease-out-expo), color var(--duration-fast) var(--ease-out-expo);
 }
 .tool-btn:hover { border-color: var(--line-strong); color: var(--ink); }
-.note-editor {
-  min-height: 180px;
-}
+.note-editor { min-height: 180px; }
 .note-editor :deep(.ql-container) { border: none; font-size: 0.9rem; }
 .note-editor :deep(.ql-editor) { min-height: 180px; }
 .note-editor :deep(.ql-editor img) {
@@ -302,4 +423,15 @@ watch(() => props.modelValue, (newVal) => {
   border-radius: 8px;
   margin: 8px 0;
 }
+.note-editor :deep(.ql-editor table) {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 10px 0;
+}
+.note-editor :deep(.ql-editor td) {
+  border: 1px solid var(--line-strong);
+  padding: 6px 10px;
+  min-width: 40px;
+}
+.note-editor :deep(.ql-editor a) { color: var(--accent); }
 </style>
