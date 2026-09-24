@@ -2,7 +2,7 @@
 
 A personal knowledge repository for collecting, organizing, and revisiting content from across the web. Save posts from Xiaohongshu, YouTube, X (Twitter), and any other platform — tag them, take notes, and never lose a good find again.
 
-> 🌐 **在线访问：** [https://luyansun66.github.io/my-knowledege-base/](https://luyansun66.github.io/my-knowledege-base/)
+> 🌐 **在线访问：** [https://luyansun66.github.io/collection--shelf/](https://luyansun66.github.io/collection--shelf/)
 
 ## ✨ Features
 
